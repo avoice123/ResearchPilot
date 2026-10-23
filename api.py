@@ -1,5 +1,5 @@
 from fastapi import FastAPI, HTTPException
-from httpcore2 import request
+
 
 from db import find_all_experiments, find_experiment_by_id, insert_experiment, find_experiment_by_params
 from pydantic import BaseModel,Field
