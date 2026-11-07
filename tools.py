@@ -53,7 +53,7 @@ tools = [
         "type": "function",
         "function": {
             "name": "search_research_knowledge",
-            "description": "从科研知识库中检索与问题相关的资料",
+            "description": "从科研知识库中检索资料。凡是概念定义、方法说明、参数如何选择、物理机制或原因解释类问题，都必须先调用本工具，不能直接凭自身知识回答",
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -67,7 +67,8 @@ tools = [
         }
     }
 ]
-def ask_with_tools(question):
+def run_agent(question):
+    trace=[]
     messages = [
         {
             "role": "system",
@@ -75,6 +76,7 @@ def ask_with_tools(question):
     你是 ResearchPilot 科研助手。
     规则：
     1. 查询具体实验数据时，必须使用实验数据库工具。
+    0. 任何科研概念、定义、方法或参数选择类问题，回答前必须先调用 search_research_knowledge 检索，禁止不检索就直接作答。
     2. 涉及实验结果的原因、物理机制、科研解释时，
        不能只依赖你自己的知识，必须检索科研知识库。
     3. 如果问题同时需要实验数据和科研解释，
@@ -105,7 +107,7 @@ def ask_with_tools(question):
             "content": question
         }
     ]
-    for _ in range(5):
+    for round_idx in range(5):
         try:
             response = client.chat.completions.create(
                 model="qwen-plus",
@@ -176,6 +178,12 @@ def ask_with_tools(question):
                     )
 
 
+                trace.append({
+                    "round": round_idx,
+                    "tool": tool_name,
+                    "arguments": arguments,
+                    "result_preview": tool_result[:200],
+                })
                 messages.append(
                 {
                     "role": "tool",
@@ -183,7 +191,15 @@ def ask_with_tools(question):
                     "tool_call_id": tool_call.id,
                 })
         else:
-            return assistant_message.content
+            return {
+                "answer": assistant_message.content,
+                "trace": trace,
+                "rounds": round_idx + 1,
+            }
     raise RuntimeError("Agent exceeded maximum rounds")
+def ask_with_tools(question):
+    return run_agent(question)["answer"]
+
+
 if __name__=="__main__":
     print(ask_with_tools("实验1的 IQ accuracy 为什么比 I accuracy 低？"))
