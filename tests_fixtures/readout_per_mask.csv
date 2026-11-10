@@ -1,0 +1,2 @@
+Nv,theta_ps,mask,readout,features,validation_NMSE,test_NMSE,lambda,hit_upper,hit_lower,lambda_grid_max
+50,350,1,I,50,0.2,0.21,1e-6,0,0,1

@@ -4,6 +4,13 @@ __pycache__/
 *.pyc
 *.iml
 .env
+.env.*
+!.env.example
 research_pilot.db
+*.db
 .pytest_cache/
 *.log
+# Agent trace 是运行产物（可能包含用户问题）
+logs/
+# Streamlit 界面上传的 CSV
+data/uploads/

@@ -1,0 +1,3 @@
+Nv,ThetaPs,MaskedIntensityPct,DirectIntensityPct,MaskedIQPct,DirectIQPct,IntensityDropPp,IQDropPp,IQLossReductionPp
+50,350,80.00,70.00,81.50,75.00,10.00,6.50,3.50
+100,175,82.00,71.00,81.00,76.00,11.00,5.00,6.00

@@ -12,7 +12,7 @@ socket.getaddrinfo = _ipv4_only
 
 load_dotenv()
 key = os.getenv("DASHSCOPE_API_KEY") or ""
-print("key_len", len(key), "prefix", key[:7])
+print("key_configured", bool(key), "key_len", len(key))  # never print any part of the key
 
 client = OpenAI(
     api_key=key,

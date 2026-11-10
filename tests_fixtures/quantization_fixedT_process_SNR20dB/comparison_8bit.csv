@@ -1,0 +1,3 @@
+Nv,theta_ps,condition,process_noise,bits,n_masks,I_val_mean,I_val_std,I_test_mean,I_test_std,IQ_val_mean,IQ_val_std,IQ_test_mean,IQ_test_std
+50,350,No noise,0,Inf,10,0.15,0.01,0.16,0.01,0.06,0.005,0.07,0.005
+50,350,Process noise + 8 bit,1,8,10,0.200,0.010,0.220,0.012,0.100,0.005,0.120,0.006

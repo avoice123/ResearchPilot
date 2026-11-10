@@ -1,4 +1,3 @@
-
 name: ResearchPilot CI
 
 on:
@@ -8,9 +7,6 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
-
-    env:
-      DASHSCOPE_API_KEY: ci-test-placeholder
 
     steps:
       - name: Checkout code
@@ -26,5 +22,18 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
 
+      # 不配置任何 API Key：测试和离线评测都不会调用真实 Qwen
       - name: Run tests
         run: python -m pytest -q
+
+      - name: Offline agent evaluation (mock)
+        run: python evaluate_agent.py --mode mock
+
+      - name: Offline RAG evaluation (BM25)
+        run: python evaluate_rag.py
+
+      - name: Upload evaluation reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-reports
+          path: reports/

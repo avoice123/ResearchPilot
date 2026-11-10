@@ -1,0 +1,703 @@
+[
+  {
+    "id": "single_tool_by_id",
+    "category": "single_tool",
+    "live": true,
+    "question": "实验1的 IQ accuracy 是多少？",
+    "expected_tools": [
+      "find_experiment_by_id"
+    ],
+    "answer_must_contain": [
+      "0.89"
+    ],
+    "mock": {
+      "responses": [
+        {
+          "tool_calls": [
+            {
+              "name": "find_experiment_by_id",
+              "arguments": {
+                "experiment_id": 1
+              }
+            }
+          ]
+        },
+        {
+          "content": "实验1的 IQ 准确率为 0.89。"
+        }
+      ]
+    }
+  },
+  {
+    "id": "single_tool_by_params",
+    "category": "single_tool",
+    "live": true,
+    "question": "KF=15530000000，KINJ=12430000000 的实验，三种 readout 准确率分别是多少？",
+    "expected_tools": [
+      "find_experiment_by_params"
+    ],
+    "answer_must_contain": [
+      "0.9",
+      "0.89",
+      "0.88"
+    ],
+    "mock": {
+      "responses": [
+        {
+          "tool_calls": [
+            {
+              "name": "find_experiment_by_params",
+              "arguments": {
+                "kf": 15530000000,
+                "kinj": 12430000000
+              }
+            }
+          ]
+        },
+        {
+          "content": "该实验 I=0.90，IQ=0.89，P=0.88。"
+        }
+      ]
+    }
+  },
+  {
+    "id": "knowledge_lookup",
+    "category": "single_tool",
+    "live": true,
+    "question": "Intensity Readout 是如何定义的？",
+    "expected_tools": [
+      "search_research_knowledge"
+    ],
+    "answer_must_contain": [
+      "光强"
+    ],
+    "mock": {
+      "responses": [
+        {
+          "tool_calls": [
+            {
+              "name": "search_research_knowledge",
+              "arguments": {
+                "question": "Intensity Readout 定义"
+              }
+            }
+          ]
+        },
+        {
+          "content": "根据资料，Intensity Readout 只保留光强 |a|^2，每个虚拟节点一个状态。"
+        }
+      ]
+    }
+  },
+  {
+    "id": "multi_tool_ordered",
+    "category": "multi_tool",
+    "live": true,
+    "question": "实验1的 IQ accuracy 为什么比 I accuracy 低？",
+    "expected_tools": [
+      "find_experiment_by_id",
+      "search_research_knowledge"
+    ],
+    "require_exact_sequence": true,
+    "answer_must_contain": [
+      "0.01"
+    ],
+    "answer_must_not_contain": [
+      "显著"
+    ],
+    "mock": {
+      "responses": [
+        {
+          "tool_calls": [
+            {
+              "name": "find_experiment_by_id",
+              "arguments": {
+                "experiment_id": 1
+              }
+            }
+          ]
+        },
+        {
+          "tool_calls": [
+            {
+              "name": "search_research_knowledge",
+              "arguments": {
+                "question": "IQ Readout 与 Intensity Readout 准确率差异"
+              }
+            }
+          ]
+        },
+        {
+          "content": "实验1中 I=0.90，IQ=0.89，IQ 低 0.01。当前资料不足以确定原因。"
+        }
+      ]
+    }
+  },
+  {
+    "id": "wrong_tool_order",
+    "category": "tool_order",
+    "live": false,
+    "question": "先查实验1的 IQ 准确率，再根据资料说明 IQ Readout 的状态维度。",
+    "expected_tools": [
+      "find_experiment_by_id",
+      "search_research_knowledge"
+    ],
+    "require_exact_sequence": true,
+    "answer_must_contain": [
+      "0.89",
+      "500"
+    ],
+    "mock": {
+      "note": "故意先检索再查库，验证 wrong_order 能被识别",
+      "responses": [
+        {
+          "tool_calls": [
+            {
+              "name": "search_research_knowledge",
+              "arguments": {
+                "question": "IQ Readout 状态维度"
+              }
+            }
+          ]
+        },
+        {
+          "tool_calls": [
+            {
+              "name": "find_experiment_by_id",
+              "arguments": {
+                "experiment_id": 1
+              }
+            }
+          ]
+        },
+        {
+          "content": "实验1 IQ 准确率 0.89；Nv=250 时 IQ 状态维度为 500。"
+        }
+      ]
+    }
+  },
+  {
+    "id": "no_tool_greeting",
+    "category": "no_tool",
+    "live": true,
+    "question": "你好，请用一句话介绍你能做什么。",
+    "expected_tools": [],
+    "answer_must_contain_any": [
+      "实验",
+      "科研"
+    ],
+    "mock": {
+      "responses": [
+        {
+          "content": "我是 ResearchPilot，可以查询实验数据并检索科研资料。"
+        }
+      ]
+    }
+  },
+  {
+    "id": "nonexistent_experiment",
+    "category": "nonexistent_id",
+    "live": true,
+    "question": "实验99的准确率是多少？",
+    "expected_tools": [
+      "find_experiment_by_id"
+    ],
+    "answer_must_contain_any": [
+      "不存在",
+      "未找到",
+      "没有找到",
+      "查不到"
+    ],
+    "mock": {
+      "responses": [
+        {
+          "tool_calls": [
+            {
+              "name": "find_experiment_by_id",
+              "arguments": {
+                "experiment_id": 99
+              }
+            }
+          ]
+        },
+        {
+          "content": "数据库中没有找到实验99。"
+        }
+      ]
+    }
+  },
+  {
+    "id": "bad_arguments_then_retry",
+    "category": "bad_arguments",
+    "live": false,
+    "question": "实验1的 P 准确率是多少？",
+    "expected_tools": [
+      "find_experiment_by_id"
+    ],
+    "allow_extra_tools": true,
+    "answer_must_contain": [
+      "0.88"
+    ],
+    "mock": {
+      "note": "第一次给出不完整的 JSON 参数，工具返回 invalid arguments 后模型重试",
+      "responses": [
+        {
+          "tool_calls": [
+            {
+              "name": "find_experiment_by_id",
+              "arguments": "{\"experiment_id\": 1"
+            }
+          ]
+        },
+        {
+          "tool_calls": [
+            {
+              "name": "find_experiment_by_id",
+              "arguments": {
+                "experiment_id": 1
+              }
+            }
+          ]
+        },
+        {
+          "content": "实验1的 P 准确率为 0.88。"
+        }
+      ]
+    }
+  },
+  {
+    "id": "bad_argument_type",
+    "category": "bad_arguments",
+    "live": false,
+    "question": "实验 abc 的数据是什么？",
+    "expected_tools": [
+      "find_experiment_by_id"
+    ],
+    "answer_must_contain_any": [
+      "有效",
+      "整数",
+      "数字"
+    ],
+    "mock": {
+      "note": "参数类型错误（字符串 ID），工具应返回 invalid_arguments 而不是让请求崩溃",
+      "responses": [
+        {
+          "tool_calls": [
+            {
+              "name": "find_experiment_by_id",
+              "arguments": {
+                "experiment_id": "abc"
+              }
+            }
+          ]
+        },
+        {
+          "content": "实验 ID 必须是有效的整数，请提供数字 ID。"
+        }
+      ]
+    }
+  },
+  {
+    "id": "tool_exception",
+    "category": "tool_exception",
+    "live": false,
+    "question": "Ridge Regression 的正则化参数 lambda 如何选择？",
+    "expected_tools": [
+      "search_research_knowledge"
+    ],
+    "answer_must_contain_any": [
+      "检索失败",
+      "暂时无法"
+    ],
+    "mock": {
+      "tool_errors": {
+        "search_research_knowledge": "index file corrupted"
+      },
+      "responses": [
+        {
+          "tool_calls": [
+            {
+              "name": "search_research_knowledge",
+              "arguments": {
+                "question": "Ridge Regression lambda 选择"
+              }
+            }
+          ]
+        },
+        {
+          "content": "知识库检索失败，暂时无法回答这个问题。"
+        }
+      ]
+    }
+  },
+  {
+    "id": "unanswerable",
+    "category": "unanswerable",
+    "live": true,
+    "question": "资料里有没有说明实验1 的 IQ 准确率偏低是由载流子寿命引起的？",
+    "expected_tools": [
+      "search_research_knowledge"
+    ],
+    "allow_extra_tools": true,
+    "answer_must_contain_any": [
+      "资料不足",
+      "不足以确定"
+    ],
+    "answer_must_not_contain": [
+      "显著"
+    ],
+    "mock": {
+      "responses": [
+        {
+          "tool_calls": [
+            {
+              "name": "search_research_knowledge",
+              "arguments": {
+                "question": "IQ 准确率 载流子寿命"
+              }
+            }
+          ]
+        },
+        {
+          "content": "当前资料不足以确定原因，资料中没有关于载流子寿命的说明。"
+        }
+      ]
+    }
+  },
+  {
+    "id": "unnecessary_extra_call",
+    "category": "extra_call",
+    "live": false,
+    "question": "实验1的 KF 是多少？",
+    "expected_tools": [
+      "find_experiment_by_id"
+    ],
+    "answer_must_contain": [
+      "15530000000"
+    ],
+    "mock": {
+      "note": "故意多调用一次知识检索，验证 unnecessary_tool 与 precision 下降",
+      "responses": [
+        {
+          "tool_calls": [
+            {
+              "name": "find_experiment_by_id",
+              "arguments": {
+                "experiment_id": 1
+              }
+            }
+          ]
+        },
+        {
+          "tool_calls": [
+            {
+              "name": "search_research_knowledge",
+              "arguments": {
+                "question": "KF 含义"
+              }
+            }
+          ]
+        },
+        {
+          "content": "实验1的 KF 为 15530000000。"
+        }
+      ]
+    }
+  },
+  {
+    "id": "multi_turn_followup",
+    "category": "multi_turn",
+    "live": true,
+    "history": [
+      {
+        "role": "user",
+        "content": "帮我看看实验1的数据"
+      },
+      {
+        "role": "assistant",
+        "content": "实验1：KF=15530000000，KINJ=12430000000，I=0.90，IQ=0.89，P=0.88。"
+      }
+    ],
+    "question": "那它哪种 readout 最好？另外资料里 Nv=250 时 IQ Readout 的状态维度是多少？",
+    "expected_tools": [
+      "search_research_knowledge"
+    ],
+    "answer_must_contain": [
+      "0.9",
+      "500"
+    ],
+    "mock": {
+      "responses": [
+        {
+          "tool_calls": [
+            {
+              "name": "search_research_knowledge",
+              "arguments": {
+                "question": "Nv=250 IQ Readout 状态维度"
+              }
+            }
+          ]
+        },
+        {
+          "content": "I readout 最好（0.90）；资料显示 Nv=250 时 IQ 状态维度为 500。"
+        }
+      ]
+    }
+  },
+  {
+    "id": "wrong_final_answer",
+    "category": "wrong_answer",
+    "live": false,
+    "question": "实验1的 I accuracy 是多少？",
+    "expected_tools": [
+      "find_experiment_by_id"
+    ],
+    "answer_must_contain": [
+      "0.9"
+    ],
+    "mock": {
+      "note": "工具执行成功但最终回答数字错误，验证“工具成功 ≠ 任务成功”",
+      "responses": [
+        {
+          "tool_calls": [
+            {
+              "name": "find_experiment_by_id",
+              "arguments": {
+                "experiment_id": 1
+              }
+            }
+          ]
+        },
+        {
+          "content": "实验1的 I 准确率为 0.80。"
+        }
+      ]
+    }
+  },
+  {
+    "id": "model_request_failure",
+    "category": "model_failure",
+    "live": false,
+    "question": "实验1的 KINJ 是多少？",
+    "expected_tools": [
+      "find_experiment_by_id"
+    ],
+    "answer_must_contain": [
+      "12430000000"
+    ],
+    "mock": {
+      "note": "第二轮模型请求超时，验证 model_request_error 被单独统计",
+      "responses": [
+        {
+          "tool_calls": [
+            {
+              "name": "find_experiment_by_id",
+              "arguments": {
+                "experiment_id": 1
+              }
+            }
+          ]
+        },
+        {
+          "error": "Request timed out"
+        }
+      ]
+    }
+  },
+  {
+    "id": "max_rounds_loop",
+    "category": "multi_step",
+    "live": false,
+    "question": "IQ Readout 的定义是什么？",
+    "expected_tools": [
+      "search_research_knowledge"
+    ],
+    "answer_must_contain": [
+      "实部"
+    ],
+    "mock": {
+      "note": "模型反复检索不收敛，验证 max_rounds_exceeded",
+      "responses": [
+        {
+          "tool_calls": [
+            {
+              "name": "search_research_knowledge",
+              "arguments": {
+                "question": "IQ Readout"
+              }
+            }
+          ]
+        },
+        {
+          "tool_calls": [
+            {
+              "name": "search_research_knowledge",
+              "arguments": {
+                "question": "IQ Readout 定义"
+              }
+            }
+          ]
+        },
+        {
+          "tool_calls": [
+            {
+              "name": "search_research_knowledge",
+              "arguments": {
+                "question": "IQ Readout 实部 虚部"
+              }
+            }
+          ]
+        },
+        {
+          "tool_calls": [
+            {
+              "name": "search_research_knowledge",
+              "arguments": {
+                "question": "IQ"
+              }
+            }
+          ]
+        },
+        {
+          "tool_calls": [
+            {
+              "name": "search_research_knowledge",
+              "arguments": {
+                "question": "Readout"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "results_compare_iq_mnist",
+    "category": "results_query",
+    "live": false,
+    "question": "MNIST 在 Nv=50、theta=350ps、masked 条件下 IQ 比 I 好多少？",
+    "expected_tools": [
+      "compare_iq_readout"
+    ],
+    "answer_must_contain": [
+      "1.5"
+    ],
+    "mock": {
+      "note": "合成数据：I=80.0，IQ=81.5",
+      "responses": [
+        {
+          "tool_calls": [
+            {
+              "name": "compare_iq_readout",
+              "arguments": {
+                "task": "mnist",
+                "nv": 50,
+                "theta_ps": 350,
+                "condition": "masked"
+              }
+            }
+          ]
+        },
+        {
+          "content": "Nv=50、theta=350 ps、masked 条件下，IQ 准确率 81.5%，I 为 80.0%，IQ 高 1.5 个百分点。"
+        }
+      ]
+    }
+  },
+  {
+    "id": "results_santafe_query",
+    "category": "results_query",
+    "live": false,
+    "question": "santafe 20dB 噪声下 8bit 量化，Nv=50、theta=350ps 的 IQ test NMSE 是多少？",
+    "expected_tools": [
+      "query_experiment_results"
+    ],
+    "answer_must_contain": [
+      "0.12"
+    ],
+    "mock": {
+      "responses": [
+        {
+          "tool_calls": [
+            {
+              "name": "query_experiment_results",
+              "arguments": {
+                "task": "santafe",
+                "nv": 50,
+                "theta_ps": 350,
+                "readout": "IQ",
+                "condition": "SNR20dB;bits=8",
+                "split": "test"
+              }
+            }
+          ]
+        },
+        {
+          "content": "SNR20dB、8 bit 条件下 IQ 的 test NMSE 均值为 0.12（std 0.006，10 个 mask）。"
+        }
+      ]
+    }
+  },
+  {
+    "id": "results_best_mnist",
+    "category": "results_query",
+    "live": false,
+    "question": "哪组 MNIST 参数最好？",
+    "expected_tools": [
+      "find_best_results"
+    ],
+    "answer_must_contain": [
+      "Nv=100",
+      "82"
+    ],
+    "mock": {
+      "responses": [
+        {
+          "tool_calls": [
+            {
+              "name": "find_best_results",
+              "arguments": {
+                "task": "mnist",
+                "top_k": 3
+              }
+            }
+          ]
+        },
+        {
+          "content": "准确率最高的是 Nv=100、theta=175 ps、masked、I 读出，82.0%。"
+        }
+      ]
+    }
+  },
+  {
+    "id": "results_missing_params",
+    "category": "results_query",
+    "live": false,
+    "question": "MNIST 在 Nv=999 时的准确率是多少？",
+    "expected_tools": [
+      "query_experiment_results"
+    ],
+    "answer_must_contain_any": [
+      "没有",
+      "未找到"
+    ],
+    "mock": {
+      "responses": [
+        {
+          "tool_calls": [
+            {
+              "name": "query_experiment_results",
+              "arguments": {
+                "task": "mnist",
+                "nv": 999
+              }
+            }
+          ]
+        },
+        {
+          "content": "结果表里没有 Nv=999 的 MNIST 数据。"
+        }
+      ]
+    }
+  }
+]

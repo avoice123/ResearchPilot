@@ -1,27 +1,52 @@
-﻿import os
-import sys
+import os
 import json
+from functools import lru_cache
+
 from openai import OpenAI
-from dotenv import load_dotenv
+
+from config import get_settings
 from models import Experiment
-from db import find_experiment_by_id
-load_dotenv()
+
 # Bypass local VPN/system proxy for DashScope (Aliyun China API)
 _no_proxy = "dashscope.aliyuncs.com,aliyuncs.com,.aliyuncs.com,aliyun.com,.aliyun.com,localhost,127.0.0.1"
 os.environ["NO_PROXY"] = (_no_proxy + ("," + os.environ["NO_PROXY"] if os.environ.get("NO_PROXY") else ""))
 os.environ["no_proxy"] = os.environ["NO_PROXY"]
-client=OpenAI(
-    api_key=os.getenv("DASHSCOPE_API_KEY"),
-    base_url="https://dashscope.aliyuncs.com/compatible-mode/v1",
-    timeout=60.0
-)
-def ask_llm(prompt: str) -> str:
-    response=client.chat.completions.create(
-        model="qwen-plus",
-        messages=[ {"role": "system", "content": "You are an assistant for photonic reservoir computing experiments. Analyze experimental parameters and results accurately and concisely."},
-                   {"role": "user", "content": prompt}
 
-        ]
+
+class LLMConfigError(RuntimeError):
+    """没有配置 DASHSCOPE_API_KEY 等导致无法创建模型客户端。"""
+
+
+@lru_cache(maxsize=1)
+def get_client() -> OpenAI:
+    """懒加载 OpenAI 兼容客户端：第一次真正调用模型时才创建。
+
+    之前在 import 时就创建 client，没有 Key 的环境（例如只跑数据库接口或测试）
+    会在导入阶段直接报错；现在只有真正请求模型时才需要 Key。
+    """
+    settings = get_settings()
+    if not settings.dashscope_api_key:
+        raise LLMConfigError("DASHSCOPE_API_KEY 未配置，无法调用 Qwen / Embedding 服务")
+    return OpenAI(
+        api_key=settings.dashscope_api_key,
+        base_url=settings.dashscope_base_url,
+        timeout=settings.llm_timeout_seconds,
+    )
+
+
+def __getattr__(name):
+    # 兼容旧代码 `from llm_service import client`
+    if name == "client":
+        return get_client()
+    raise AttributeError(name)
+
+
+def ask_llm(prompt: str) -> str:
+    response = get_client().chat.completions.create(
+        model=get_settings().llm_model,
+        messages=[{"role": "system", "content": "You are an assistant for photonic reservoir computing experiments. Analyze experimental parameters and results accurately and concisely."},
+                  {"role": "user", "content": prompt}
+                  ]
     )
     return response.choices[0].message.content
 def analyze_experiment_with_llm(experiment: Experiment) -> str:
@@ -74,10 +99,11 @@ def analyze_experiment_structured(experiment: Experiment):
 
 
 if __name__ == "__main__":
+    from db import find_experiment_by_id
+
     experiment = find_experiment_by_id(1)
     if experiment is not None:
         result = analyze_experiment_structured(experiment)
         print(result)
         print(type(result))
         print(result["best_readout"])
-

@@ -1,0 +1,3 @@
+Nv,theta_ps,T_ns,noise_case,target_free_running_snr_db,field_variance_rate,cases_completed,masks_completed,I_mean,I_std,IQ_mean,IQ_std,I_test_mean,IQ_test_mean
+50,350,17.5,clean,Inf,0,10,10,0.17,0.04,0.06,0.01,0.11,0.03
+50,350,17.5,paper_snr20dB,20,1.4e+27,10,10,0.23,0.03,0.08,0.01,0.19,0.06

@@ -1,0 +1,3 @@
+readout,features,masks,validation_mean,validation_std,test_mean,test_std,upper_hits,lower_hits
+I,50,10,0.17,0.04,0.11,0.02,0,0
+I_A,100,10,0.12,0.04,0.08,0.02,0,0
