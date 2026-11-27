@@ -1,0 +1,54 @@
+{
+  "question": "Ridge Regression 的正则化参数 lambda 如何选择？",
+  "used_real_embedding": true,
+  "used_real_rerank": true,
+  "rerank_model": "qwen3-rerank",
+  "top_k": 5,
+  "candidate_k": 20,
+  "hybrid_ids": [
+    22,
+    2,
+    23,
+    21,
+    8
+  ],
+  "reranked_ids": [
+    22,
+    2,
+    23,
+    21,
+    8
+  ],
+  "order_changed": false,
+  "hybrid_meta": {
+    "method": "hybrid",
+    "rerank_enabled": false,
+    "rerank_applied": false,
+    "rerank_model": "qwen3-rerank",
+    "candidate_count": 5,
+    "returned_count": 5,
+    "retrieve_ms": 37.497100012842566,
+    "rerank_ms": 0.0,
+    "total_ms": 37.50109998509288,
+    "usage_tokens": null,
+    "cost": "unknown",
+    "fallback_reason": null
+  },
+  "rerank_meta": {
+    "method": "hybrid",
+    "rerank_enabled": true,
+    "rerank_applied": false,
+    "rerank_model": "qwen3-rerank",
+    "candidate_count": 20,
+    "returned_count": 5,
+    "retrieve_ms": 16.352899954654276,
+    "rerank_ms": 1862.8632000181824,
+    "total_ms": 1879.2208999511786,
+    "usage_tokens": null,
+    "cost": "unknown",
+    "fallback_reason": "RerankError: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)"
+  },
+  "cost": "unknown",
+  "fallback_reason": "RerankError: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)",
+  "note": "这是一次真实 API 演示，只报告重排前后的顺序、耗时和是否降级，不能写成检索质量提升。"
+}

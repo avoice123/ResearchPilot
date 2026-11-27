@@ -1,10 +1,20 @@
+# 构建上下文：只把运行镜像需要的代码打进去
 .git
 .venv
 .idea
 __pycache__
 .pytest_cache
+.mypy_cache
+.ruff_cache
+*.pyc
 .env
+.env.*
+!.env.example
 *.db
 logs
 reports
+runtime
+data/uploads
 *.bak*
+README_before_sync.md
+notes.md

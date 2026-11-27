@@ -1,0 +1,3316 @@
+{
+  "created_at": "20261127_204747",
+  "results": {
+    "dense": {
+      "@1": {
+        "hit": 0.75,
+        "recall": 0.6666666666666667,
+        "full_coverage": 0.6,
+        "mrr": 0.75
+      },
+      "@3": {
+        "hit": 0.9,
+        "recall": 0.875,
+        "full_coverage": 0.85,
+        "mrr": 0.825
+      },
+      "@5": {
+        "hit": 0.95,
+        "recall": 0.925,
+        "full_coverage": 0.9,
+        "mrr": 0.835
+      }
+    },
+    "bm25": {
+      "@1": {
+        "hit": 0.75,
+        "recall": 0.725,
+        "full_coverage": 0.7,
+        "mrr": 0.75
+      },
+      "@3": {
+        "hit": 0.95,
+        "recall": 0.95,
+        "full_coverage": 0.95,
+        "mrr": 0.85
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 0.8625
+      }
+    },
+    "hybrid": {
+      "@1": {
+        "hit": 0.75,
+        "recall": 0.6416666666666667,
+        "full_coverage": 0.55,
+        "mrr": 0.75
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 0.85
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 0.85
+      }
+    },
+    "hybrid_rerank": {
+      "@1": {
+        "hit": 0.95,
+        "recall": 0.8416666666666668,
+        "full_coverage": 0.75,
+        "mrr": 0.95
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 0.9666666666666668
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 0.9666666666666668
+      }
+    }
+  },
+  "details": [
+    {
+      "method": "dense",
+      "id": "intensity_readout_dim",
+      "question": "Intensity Readout 如何定义？当 Nv=250 时状态维度是多少？",
+      "split": "existing",
+      "retrieved_ids": [
+        11,
+        12,
+        10,
+        2,
+        47
+      ],
+      "elapsed_ms": 13.352699985262007,
+      "rerank_applied": false,
+      "fallback_reason": null,
+      "retrieve_ms": null,
+      "rerank_ms": null,
+      "usage_tokens": null,
+      "cost": null,
+      "@1": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "method": "dense",
+      "id": "quadratic_mc_target",
+      "question": "当前 Quadratic Memory Capacity 使用什么形式的目标函数？是否包含 single-delay Legendre polynomial 项？",
+      "split": "existing",
+      "retrieved_ids": [
+        31,
+        30,
+        2,
+        32,
+        59
+      ],
+      "elapsed_ms": 14.013500011060387,
+      "rerank_applied": false,
+      "fallback_reason": null,
+      "retrieve_ms": null,
+      "rerank_ms": null,
+      "usage_tokens": null,
+      "cost": null,
+      "@1": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "method": "dense",
+      "id": "ridge_lambda_selection",
+      "question": "Ridge Regression 的正则化参数 lambda 如何选择？",
+      "split": "existing",
+      "retrieved_ids": [
+        22,
+        23,
+        21,
+        2,
+        8
+      ],
+      "elapsed_ms": 13.331699999980628,
+      "rerank_applied": false,
+      "fallback_reason": null,
+      "retrieve_ms": null,
+      "rerank_ms": null,
+      "usage_tokens": null,
+      "cost": null,
+      "@1": {
+        "hit": 0.0,
+        "recall": 0.0,
+        "full_coverage": 0.0,
+        "mrr": 0.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 0.5
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 0.5
+      }
+    },
+    {
+      "method": "dense",
+      "id": "iq_vs_intensity_dim",
+      "question": "在 DFB 激光储备计算中，IQ Readout 和 Intensity Readout 有什么区别？当 Nv=250 时，两者的状态维度分别是多少？",
+      "split": "existing",
+      "retrieved_ids": [
+        9,
+        47,
+        46,
+        8,
+        10
+      ],
+      "elapsed_ms": 13.117399998009205,
+      "rerank_applied": false,
+      "fallback_reason": null,
+      "retrieve_ms": null,
+      "rerank_ms": null,
+      "usage_tokens": null,
+      "cost": null,
+      "@1": {
+        "hit": 0.0,
+        "recall": 0.0,
+        "full_coverage": 0.0,
+        "mrr": 0.0
+      },
+      "@3": {
+        "hit": 0.0,
+        "recall": 0.0,
+        "full_coverage": 0.0,
+        "mrr": 0.0
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 0.5,
+        "full_coverage": 0.0,
+        "mrr": 0.2
+      }
+    },
+    {
+      "method": "dense",
+      "id": "santafe_metric",
+      "question": "Santa Fe 时间序列预测任务的主要评价指标是什么？",
+      "split": "existing",
+      "retrieved_ids": [
+        17,
+        18,
+        16,
+        24,
+        35
+      ],
+      "elapsed_ms": 13.52710003266111,
+      "rerank_applied": false,
+      "fallback_reason": null,
+      "retrieve_ms": null,
+      "rerank_ms": null,
+      "usage_tokens": null,
+      "cost": null,
+      "@1": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "method": "dense",
+      "id": "input_mask",
+      "question": "输入数据进入激光器之前使用什么形式的 Mask？",
+      "split": "existing",
+      "retrieved_ids": [
+        15,
+        3,
+        16,
+        4,
+        47
+      ],
+      "elapsed_ms": 13.023200037423521,
+      "rerank_applied": false,
+      "fallback_reason": null,
+      "retrieve_ms": null,
+      "rerank_ms": null,
+      "usage_tokens": null,
+      "cost": null,
+      "@1": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "method": "dense",
+      "id": "linear_mc_target",
+      "question": "Linear Memory Capacity 的目标函数是什么？",
+      "split": "existing",
+      "retrieved_ids": [
+        28,
+        30,
+        2,
+        27,
+        1
+      ],
+      "elapsed_ms": 12.96120003098622,
+      "rerank_applied": false,
+      "fallback_reason": null,
+      "retrieve_ms": null,
+      "rerank_ms": null,
+      "usage_tokens": null,
+      "cost": null,
+      "@1": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "method": "dense",
+      "id": "mnist_seed",
+      "question": "MNIST 实验使用的随机种子是多少？",
+      "split": "existing",
+      "retrieved_ids": [
+        26,
+        24,
+        25,
+        43,
+        22
+      ],
+      "elapsed_ms": 13.662800018209964,
+      "rerank_applied": false,
+      "fallback_reason": null,
+      "retrieve_ms": null,
+      "rerank_ms": null,
+      "usage_tokens": null,
+      "cost": null,
+      "@1": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "method": "dense",
+      "id": "mc_working_point",
+      "question": "近期 Memory Capacity 实验的工作点 theta 和虚拟节点数 Nv 分别是多少？",
+      "split": "existing",
+      "retrieved_ids": [
+        27,
+        2,
+        26,
+        60,
+        35
+      ],
+      "elapsed_ms": 14.26329999230802,
+      "rerank_applied": false,
+      "fallback_reason": null,
+      "retrieve_ms": null,
+      "rerank_ms": null,
+      "usage_tokens": null,
+      "cost": null,
+      "@1": {
+        "hit": 0.0,
+        "recall": 0.0,
+        "full_coverage": 0.0,
+        "mrr": 0.0
+      },
+      "@3": {
+        "hit": 0.0,
+        "recall": 0.0,
+        "full_coverage": 0.0,
+        "mrr": 0.0
+      },
+      "@5": {
+        "hit": 0.0,
+        "recall": 0.0,
+        "full_coverage": 0.0,
+        "mrr": 0.0
+      }
+    },
+    {
+      "method": "dense",
+      "id": "xf_anomaly",
+      "question": "XF 扫描中，小反馈区域的 NMSE 出现了什么反常现象？",
+      "split": "existing",
+      "retrieved_ids": [
+        20,
+        19,
+        18,
+        21,
+        35
+      ],
+      "elapsed_ms": 14.699599996674806,
+      "rerank_applied": false,
+      "fallback_reason": null,
+      "retrieve_ms": null,
+      "rerank_ms": null,
+      "usage_tokens": null,
+      "cost": null,
+      "@1": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "method": "dense",
+      "id": "node_interval",
+      "question": "DT = 1 ns、Nv = 250 时虚拟节点之间的间隔大约是多少？",
+      "split": "existing",
+      "retrieved_ids": [
+        44,
+        14,
+        15,
+        13,
+        38
+      ],
+      "elapsed_ms": 13.741100032348186,
+      "rerank_applied": false,
+      "fallback_reason": null,
+      "retrieve_ms": null,
+      "rerank_ms": null,
+      "usage_tokens": null,
+      "cost": null,
+      "@1": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "method": "dense",
+      "id": "lambda_compare",
+      "question": "lambda = 0.001 和 lambda = 0.01 相比，哪个在 SantaFe 上表现更好？",
+      "split": "existing",
+      "retrieved_ids": [
+        23,
+        22,
+        35,
+        18,
+        8
+      ],
+      "elapsed_ms": 14.29170003393665,
+      "rerank_applied": false,
+      "fallback_reason": null,
+      "retrieve_ms": null,
+      "rerank_ms": null,
+      "usage_tokens": null,
+      "cost": null,
+      "@1": {
+        "hit": 0.0,
+        "recall": 0.0,
+        "full_coverage": 0.0,
+        "mrr": 0.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 0.5
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 0.5
+      }
+    },
+    {
+      "method": "dense",
+      "id": "holdout_state_variables",
+      "question": "当前 DFB 数值模拟的状态变量主要有哪些？复光场如何表示？",
+      "split": "holdout",
+      "retrieved_ids": [
+        9,
+        39,
+        46,
+        45,
+        56
+      ],
+      "elapsed_ms": 14.123400032985955,
+      "rerank_applied": false,
+      "fallback_reason": null,
+      "retrieve_ms": null,
+      "rerank_ms": null,
+      "usage_tokens": null,
+      "cost": null,
+      "@1": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "method": "dense",
+      "id": "holdout_iq_dimension_formula",
+      "question": "IQ Readout 中每个虚拟节点得到几个状态？Reservoir State Dimension 与 Nv 是什么关系？",
+      "split": "holdout",
+      "retrieved_ids": [
+        10,
+        11,
+        2,
+        13,
+        50
+      ],
+      "elapsed_ms": 12.643099995329976,
+      "rerank_applied": false,
+      "fallback_reason": null,
+      "retrieve_ms": null,
+      "rerank_ms": null,
+      "usage_tokens": null,
+      "cost": null,
+      "@1": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "method": "dense",
+      "id": "holdout_xf_scan_range",
+      "question": "曾使用 IQ State 对 XF 扫描时，扫描范围是多少？",
+      "split": "holdout",
+      "retrieved_ids": [
+        19,
+        18,
+        52,
+        10,
+        25
+      ],
+      "elapsed_ms": 14.938700012862682,
+      "rerank_applied": false,
+      "fallback_reason": null,
+      "retrieve_ms": null,
+      "rerank_ms": null,
+      "usage_tokens": null,
+      "cost": null,
+      "@1": {
+        "hit": 1.0,
+        "recall": 0.5,
+        "full_coverage": 0.0,
+        "mrr": 1.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "method": "dense",
+      "id": "holdout_linear_mc_sum",
+      "question": "Linear Memory Capacity 如何由各 delay 的 MC_d 汇总？它主要反映什么能力？",
+      "split": "holdout",
+      "retrieved_ids": [
+        28,
+        30,
+        32,
+        29,
+        27
+      ],
+      "elapsed_ms": 13.92110000597313,
+      "rerank_applied": false,
+      "fallback_reason": null,
+      "retrieve_ms": null,
+      "rerank_ms": null,
+      "usage_tokens": null,
+      "cost": null,
+      "@1": {
+        "hit": 0.0,
+        "recall": 0.0,
+        "full_coverage": 0.0,
+        "mrr": 0.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 0.5,
+        "full_coverage": 0.0,
+        "mrr": 0.5
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 0.5
+      }
+    },
+    {
+      "method": "dense",
+      "id": "holdout_mc_program_preset",
+      "question": "近期 350 ps Memory Capacity 实验使用的程序名和 preset 分别是什么？",
+      "split": "holdout",
+      "retrieved_ids": [
+        32,
+        33,
+        27,
+        26,
+        30
+      ],
+      "elapsed_ms": 14.608199999202043,
+      "rerank_applied": false,
+      "fallback_reason": null,
+      "retrieve_ms": null,
+      "rerank_ms": null,
+      "usage_tokens": null,
+      "cost": null,
+      "@1": {
+        "hit": 1.0,
+        "recall": 0.5,
+        "full_coverage": 0.0,
+        "mrr": 1.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "method": "dense",
+      "id": "holdout_relaxation_oscillation",
+      "question": "激光器 relaxation oscillation 的频率大约是多少？对应时间尺度大约是什么量级？",
+      "split": "holdout",
+      "retrieved_ids": [
+        38,
+        37,
+        9,
+        36,
+        39
+      ],
+      "elapsed_ms": 13.698700000531971,
+      "rerank_applied": false,
+      "fallback_reason": null,
+      "retrieve_ms": null,
+      "rerank_ms": null,
+      "usage_tokens": null,
+      "cost": null,
+      "@1": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "method": "dense",
+      "id": "holdout_dfb_params_xi_df",
+      "question": "当前长期使用的一组 DFB 参数里，BB、输入注入 XI 和频率失谐 DF 分别是多少？",
+      "split": "holdout",
+      "retrieved_ids": [
+        39,
+        40,
+        33,
+        7,
+        41
+      ],
+      "elapsed_ms": 14.750599977560341,
+      "rerank_applied": false,
+      "fallback_reason": null,
+      "retrieve_ms": null,
+      "rerank_ms": null,
+      "usage_tokens": null,
+      "cost": null,
+      "@1": {
+        "hit": 1.0,
+        "recall": 0.3333333333333333,
+        "full_coverage": 0.0,
+        "mrr": 1.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "method": "dense",
+      "id": "holdout_rp_correction",
+      "question": "RP 曾经被错误设置成多少？修正后的公式是什么？",
+      "split": "holdout",
+      "retrieved_ids": [
+        42,
+        40,
+        43,
+        33,
+        31
+      ],
+      "elapsed_ms": 14.137700025457889,
+      "rerank_applied": false,
+      "fallback_reason": null,
+      "retrieve_ms": null,
+      "rerank_ms": null,
+      "usage_tokens": null,
+      "cost": null,
+      "@1": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "method": "bm25",
+      "id": "intensity_readout_dim",
+      "question": "Intensity Readout 如何定义？当 Nv=250 时状态维度是多少？",
+      "split": "existing",
+      "retrieved_ids": [
+        11,
+        10,
+        52,
+        12,
+        8
+      ],
+      "elapsed_ms": 0.38350000977516174,
+      "rerank_applied": false,
+      "fallback_reason": null,
+      "retrieve_ms": null,
+      "rerank_ms": null,
+      "usage_tokens": null,
+      "cost": null,
+      "@1": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "method": "bm25",
+      "id": "quadratic_mc_target",
+      "question": "当前 Quadratic Memory Capacity 使用什么形式的目标函数？是否包含 single-delay Legendre polynomial 项？",
+      "split": "existing",
+      "retrieved_ids": [
+        31,
+        32,
+        28,
+        47,
+        30
+      ],
+      "elapsed_ms": 0.4613000201061368,
+      "rerank_applied": false,
+      "fallback_reason": null,
+      "retrieve_ms": null,
+      "rerank_ms": null,
+      "usage_tokens": null,
+      "cost": null,
+      "@1": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "method": "bm25",
+      "id": "ridge_lambda_selection",
+      "question": "Ridge Regression 的正则化参数 lambda 如何选择？",
+      "split": "existing",
+      "retrieved_ids": [
+        2,
+        22,
+        7,
+        23,
+        8
+      ],
+      "elapsed_ms": 0.18779997481033206,
+      "rerank_applied": false,
+      "fallback_reason": null,
+      "retrieve_ms": null,
+      "rerank_ms": null,
+      "usage_tokens": null,
+      "cost": null,
+      "@1": {
+        "hit": 0.0,
+        "recall": 0.0,
+        "full_coverage": 0.0,
+        "mrr": 0.0
+      },
+      "@3": {
+        "hit": 0.0,
+        "recall": 0.0,
+        "full_coverage": 0.0,
+        "mrr": 0.0
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 0.25
+      }
+    },
+    {
+      "method": "bm25",
+      "id": "iq_vs_intensity_dim",
+      "question": "在 DFB 激光储备计算中，IQ Readout 和 Intensity Readout 有什么区别？当 Nv=250 时，两者的状态维度分别是多少？",
+      "split": "existing",
+      "retrieved_ids": [
+        47,
+        11,
+        46,
+        10,
+        12
+      ],
+      "elapsed_ms": 0.416700029745698,
+      "rerank_applied": false,
+      "fallback_reason": null,
+      "retrieve_ms": null,
+      "rerank_ms": null,
+      "usage_tokens": null,
+      "cost": null,
+      "@1": {
+        "hit": 0.0,
+        "recall": 0.0,
+        "full_coverage": 0.0,
+        "mrr": 0.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 0.5
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 0.5
+      }
+    },
+    {
+      "method": "bm25",
+      "id": "santafe_metric",
+      "question": "Santa Fe 时间序列预测任务的主要评价指标是什么？",
+      "split": "existing",
+      "retrieved_ids": [
+        17,
+        1,
+        16,
+        50,
+        24
+      ],
+      "elapsed_ms": 0.235399988014251,
+      "rerank_applied": false,
+      "fallback_reason": null,
+      "retrieve_ms": null,
+      "rerank_ms": null,
+      "usage_tokens": null,
+      "cost": null,
+      "@1": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "method": "bm25",
+      "id": "input_mask",
+      "question": "输入数据进入激光器之前使用什么形式的 Mask？",
+      "split": "existing",
+      "retrieved_ids": [
+        15,
+        4,
+        9,
+        3,
+        47
+      ],
+      "elapsed_ms": 0.2305000089108944,
+      "rerank_applied": false,
+      "fallback_reason": null,
+      "retrieve_ms": null,
+      "rerank_ms": null,
+      "usage_tokens": null,
+      "cost": null,
+      "@1": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "method": "bm25",
+      "id": "linear_mc_target",
+      "question": "Linear Memory Capacity 的目标函数是什么？",
+      "split": "existing",
+      "retrieved_ids": [
+        28,
+        47,
+        2,
+        59,
+        34
+      ],
+      "elapsed_ms": 0.15380000695586205,
+      "rerank_applied": false,
+      "fallback_reason": null,
+      "retrieve_ms": null,
+      "rerank_ms": null,
+      "usage_tokens": null,
+      "cost": null,
+      "@1": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "method": "bm25",
+      "id": "mnist_seed",
+      "question": "MNIST 实验使用的随机种子是多少？",
+      "split": "existing",
+      "retrieved_ids": [
+        26,
+        24,
+        39,
+        42,
+        15
+      ],
+      "elapsed_ms": 0.15130004612728953,
+      "rerank_applied": false,
+      "fallback_reason": null,
+      "retrieve_ms": null,
+      "rerank_ms": null,
+      "usage_tokens": null,
+      "cost": null,
+      "@1": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "method": "bm25",
+      "id": "mc_working_point",
+      "question": "近期 Memory Capacity 实验的工作点 theta 和虚拟节点数 Nv 分别是多少？",
+      "split": "existing",
+      "retrieved_ids": [
+        33,
+        10,
+        13,
+        2,
+        14
+      ],
+      "elapsed_ms": 0.2764000091701746,
+      "rerank_applied": false,
+      "fallback_reason": null,
+      "retrieve_ms": null,
+      "rerank_ms": null,
+      "usage_tokens": null,
+      "cost": null,
+      "@1": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "method": "bm25",
+      "id": "xf_anomaly",
+      "question": "XF 扫描中，小反馈区域的 NMSE 出现了什么反常现象？",
+      "split": "existing",
+      "retrieved_ids": [
+        54,
+        20,
+        55,
+        19,
+        18
+      ],
+      "elapsed_ms": 0.2046999870799482,
+      "rerank_applied": false,
+      "fallback_reason": null,
+      "retrieve_ms": null,
+      "rerank_ms": null,
+      "usage_tokens": null,
+      "cost": null,
+      "@1": {
+        "hit": 0.0,
+        "recall": 0.0,
+        "full_coverage": 0.0,
+        "mrr": 0.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 0.5
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 0.5
+      }
+    },
+    {
+      "method": "bm25",
+      "id": "node_interval",
+      "question": "DT = 1 ns、Nv = 250 时虚拟节点之间的间隔大约是多少？",
+      "split": "existing",
+      "retrieved_ids": [
+        14,
+        15,
+        44,
+        38,
+        7
+      ],
+      "elapsed_ms": 0.24770002346485853,
+      "rerank_applied": false,
+      "fallback_reason": null,
+      "retrieve_ms": null,
+      "rerank_ms": null,
+      "usage_tokens": null,
+      "cost": null,
+      "@1": {
+        "hit": 0.0,
+        "recall": 0.0,
+        "full_coverage": 0.0,
+        "mrr": 0.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 0.5
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 0.5
+      }
+    },
+    {
+      "method": "bm25",
+      "id": "lambda_compare",
+      "question": "lambda = 0.001 和 lambda = 0.01 相比，哪个在 SantaFe 上表现更好？",
+      "split": "existing",
+      "retrieved_ids": [
+        22,
+        23,
+        18,
+        12,
+        8
+      ],
+      "elapsed_ms": 0.17329998081550002,
+      "rerank_applied": false,
+      "fallback_reason": null,
+      "retrieve_ms": null,
+      "rerank_ms": null,
+      "usage_tokens": null,
+      "cost": null,
+      "@1": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "method": "bm25",
+      "id": "holdout_state_variables",
+      "question": "当前 DFB 数值模拟的状态变量主要有哪些？复光场如何表示？",
+      "split": "holdout",
+      "retrieved_ids": [
+        9,
+        8,
+        56,
+        55,
+        17
+      ],
+      "elapsed_ms": 0.25240000104531646,
+      "rerank_applied": false,
+      "fallback_reason": null,
+      "retrieve_ms": null,
+      "rerank_ms": null,
+      "usage_tokens": null,
+      "cost": null,
+      "@1": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "method": "bm25",
+      "id": "holdout_iq_dimension_formula",
+      "question": "IQ Readout 中每个虚拟节点得到几个状态？Reservoir State Dimension 与 Nv 是什么关系？",
+      "split": "holdout",
+      "retrieved_ids": [
+        10,
+        11,
+        14,
+        2,
+        46
+      ],
+      "elapsed_ms": 0.3189999843016267,
+      "rerank_applied": false,
+      "fallback_reason": null,
+      "retrieve_ms": null,
+      "rerank_ms": null,
+      "usage_tokens": null,
+      "cost": null,
+      "@1": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "method": "bm25",
+      "id": "holdout_xf_scan_range",
+      "question": "曾使用 IQ State 对 XF 扫描时，扫描范围是多少？",
+      "split": "holdout",
+      "retrieved_ids": [
+        18,
+        19,
+        46,
+        25,
+        2
+      ],
+      "elapsed_ms": 0.2840000088326633,
+      "rerank_applied": false,
+      "fallback_reason": null,
+      "retrieve_ms": null,
+      "rerank_ms": null,
+      "usage_tokens": null,
+      "cost": null,
+      "@1": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "method": "bm25",
+      "id": "holdout_linear_mc_sum",
+      "question": "Linear Memory Capacity 如何由各 delay 的 MC_d 汇总？它主要反映什么能力？",
+      "split": "holdout",
+      "retrieved_ids": [
+        29,
+        30,
+        34,
+        28,
+        8
+      ],
+      "elapsed_ms": 0.262599962297827,
+      "rerank_applied": false,
+      "fallback_reason": null,
+      "retrieve_ms": null,
+      "rerank_ms": null,
+      "usage_tokens": null,
+      "cost": null,
+      "@1": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "method": "bm25",
+      "id": "holdout_mc_program_preset",
+      "question": "近期 350 ps Memory Capacity 实验使用的程序名和 preset 分别是什么？",
+      "split": "holdout",
+      "retrieved_ids": [
+        32,
+        33,
+        54,
+        34,
+        30
+      ],
+      "elapsed_ms": 0.23870001314207911,
+      "rerank_applied": false,
+      "fallback_reason": null,
+      "retrieve_ms": null,
+      "rerank_ms": null,
+      "usage_tokens": null,
+      "cost": null,
+      "@1": {
+        "hit": 1.0,
+        "recall": 0.5,
+        "full_coverage": 0.0,
+        "mrr": 1.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "method": "bm25",
+      "id": "holdout_relaxation_oscillation",
+      "question": "激光器 relaxation oscillation 的频率大约是多少？对应时间尺度大约是什么量级？",
+      "split": "holdout",
+      "retrieved_ids": [
+        38,
+        37,
+        36,
+        53,
+        15
+      ],
+      "elapsed_ms": 0.25919999461621046,
+      "rerank_applied": false,
+      "fallback_reason": null,
+      "retrieve_ms": null,
+      "rerank_ms": null,
+      "usage_tokens": null,
+      "cost": null,
+      "@1": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "method": "bm25",
+      "id": "holdout_dfb_params_xi_df",
+      "question": "当前长期使用的一组 DFB 参数里，BB、输入注入 XI 和频率失谐 DF 分别是多少？",
+      "split": "holdout",
+      "retrieved_ids": [
+        7,
+        39,
+        40,
+        6,
+        41
+      ],
+      "elapsed_ms": 0.2992000081576407,
+      "rerank_applied": false,
+      "fallback_reason": null,
+      "retrieve_ms": null,
+      "rerank_ms": null,
+      "usage_tokens": null,
+      "cost": null,
+      "@1": {
+        "hit": 0.0,
+        "recall": 0.0,
+        "full_coverage": 0.0,
+        "mrr": 0.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 0.5
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 0.5
+      }
+    },
+    {
+      "method": "bm25",
+      "id": "holdout_rp_correction",
+      "question": "RP 曾经被错误设置成多少？修正后的公式是什么？",
+      "split": "holdout",
+      "retrieved_ids": [
+        42,
+        43,
+        41,
+        3,
+        4
+      ],
+      "elapsed_ms": 0.17940002726390958,
+      "rerank_applied": false,
+      "fallback_reason": null,
+      "retrieve_ms": null,
+      "rerank_ms": null,
+      "usage_tokens": null,
+      "cost": null,
+      "@1": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "method": "hybrid",
+      "id": "intensity_readout_dim",
+      "question": "Intensity Readout 如何定义？当 Nv=250 时状态维度是多少？",
+      "split": "existing",
+      "retrieved_ids": [
+        11,
+        10,
+        12,
+        52,
+        8
+      ],
+      "elapsed_ms": 11.963500001002103,
+      "rerank_applied": false,
+      "fallback_reason": null,
+      "retrieve_ms": null,
+      "rerank_ms": null,
+      "usage_tokens": null,
+      "cost": null,
+      "@1": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "method": "hybrid",
+      "id": "quadratic_mc_target",
+      "question": "当前 Quadratic Memory Capacity 使用什么形式的目标函数？是否包含 single-delay Legendre polynomial 项？",
+      "split": "existing",
+      "retrieved_ids": [
+        31,
+        32,
+        30,
+        28,
+        50
+      ],
+      "elapsed_ms": 13.827099988702685,
+      "rerank_applied": false,
+      "fallback_reason": null,
+      "retrieve_ms": null,
+      "rerank_ms": null,
+      "usage_tokens": null,
+      "cost": null,
+      "@1": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "method": "hybrid",
+      "id": "ridge_lambda_selection",
+      "question": "Ridge Regression 的正则化参数 lambda 如何选择？",
+      "split": "existing",
+      "retrieved_ids": [
+        22,
+        2,
+        23,
+        21,
+        8
+      ],
+      "elapsed_ms": 16.460100014228374,
+      "rerank_applied": false,
+      "fallback_reason": null,
+      "retrieve_ms": null,
+      "rerank_ms": null,
+      "usage_tokens": null,
+      "cost": null,
+      "@1": {
+        "hit": 0.0,
+        "recall": 0.0,
+        "full_coverage": 0.0,
+        "mrr": 0.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 0.3333333333333333
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 0.3333333333333333
+      }
+    },
+    {
+      "method": "hybrid",
+      "id": "iq_vs_intensity_dim",
+      "question": "在 DFB 激光储备计算中，IQ Readout 和 Intensity Readout 有什么区别？当 Nv=250 时，两者的状态维度分别是多少？",
+      "split": "existing",
+      "retrieved_ids": [
+        47,
+        46,
+        11,
+        10,
+        9
+      ],
+      "elapsed_ms": 14.61760001257062,
+      "rerank_applied": false,
+      "fallback_reason": null,
+      "retrieve_ms": null,
+      "rerank_ms": null,
+      "usage_tokens": null,
+      "cost": null,
+      "@1": {
+        "hit": 0.0,
+        "recall": 0.0,
+        "full_coverage": 0.0,
+        "mrr": 0.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 0.3333333333333333
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 0.3333333333333333
+      }
+    },
+    {
+      "method": "hybrid",
+      "id": "santafe_metric",
+      "question": "Santa Fe 时间序列预测任务的主要评价指标是什么？",
+      "split": "existing",
+      "retrieved_ids": [
+        17,
+        16,
+        24,
+        50,
+        1
+      ],
+      "elapsed_ms": 14.156899997033179,
+      "rerank_applied": false,
+      "fallback_reason": null,
+      "retrieve_ms": null,
+      "rerank_ms": null,
+      "usage_tokens": null,
+      "cost": null,
+      "@1": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "method": "hybrid",
+      "id": "input_mask",
+      "question": "输入数据进入激光器之前使用什么形式的 Mask？",
+      "split": "existing",
+      "retrieved_ids": [
+        15,
+        3,
+        4,
+        47,
+        9
+      ],
+      "elapsed_ms": 13.928300002589822,
+      "rerank_applied": false,
+      "fallback_reason": null,
+      "retrieve_ms": null,
+      "rerank_ms": null,
+      "usage_tokens": null,
+      "cost": null,
+      "@1": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "method": "hybrid",
+      "id": "linear_mc_target",
+      "question": "Linear Memory Capacity 的目标函数是什么？",
+      "split": "existing",
+      "retrieved_ids": [
+        28,
+        2,
+        59,
+        27,
+        50
+      ],
+      "elapsed_ms": 13.846199959516525,
+      "rerank_applied": false,
+      "fallback_reason": null,
+      "retrieve_ms": null,
+      "rerank_ms": null,
+      "usage_tokens": null,
+      "cost": null,
+      "@1": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "method": "hybrid",
+      "id": "mnist_seed",
+      "question": "MNIST 实验使用的随机种子是多少？",
+      "split": "existing",
+      "retrieved_ids": [
+        26,
+        24,
+        25,
+        22,
+        43
+      ],
+      "elapsed_ms": 14.223799982573837,
+      "rerank_applied": false,
+      "fallback_reason": null,
+      "retrieve_ms": null,
+      "rerank_ms": null,
+      "usage_tokens": null,
+      "cost": null,
+      "@1": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "method": "hybrid",
+      "id": "mc_working_point",
+      "question": "近期 Memory Capacity 实验的工作点 theta 和虚拟节点数 Nv 分别是多少？",
+      "split": "existing",
+      "retrieved_ids": [
+        2,
+        13,
+        33,
+        1,
+        26
+      ],
+      "elapsed_ms": 17.519199987873435,
+      "rerank_applied": false,
+      "fallback_reason": null,
+      "retrieve_ms": null,
+      "rerank_ms": null,
+      "usage_tokens": null,
+      "cost": null,
+      "@1": {
+        "hit": 0.0,
+        "recall": 0.0,
+        "full_coverage": 0.0,
+        "mrr": 0.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 0.3333333333333333
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 0.3333333333333333
+      }
+    },
+    {
+      "method": "hybrid",
+      "id": "xf_anomaly",
+      "question": "XF 扫描中，小反馈区域的 NMSE 出现了什么反常现象？",
+      "split": "existing",
+      "retrieved_ids": [
+        20,
+        19,
+        18,
+        21,
+        54
+      ],
+      "elapsed_ms": 15.514800033997744,
+      "rerank_applied": false,
+      "fallback_reason": null,
+      "retrieve_ms": null,
+      "rerank_ms": null,
+      "usage_tokens": null,
+      "cost": null,
+      "@1": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "method": "hybrid",
+      "id": "node_interval",
+      "question": "DT = 1 ns、Nv = 250 时虚拟节点之间的间隔大约是多少？",
+      "split": "existing",
+      "retrieved_ids": [
+        14,
+        44,
+        15,
+        38,
+        13
+      ],
+      "elapsed_ms": 15.073199989274144,
+      "rerank_applied": false,
+      "fallback_reason": null,
+      "retrieve_ms": null,
+      "rerank_ms": null,
+      "usage_tokens": null,
+      "cost": null,
+      "@1": {
+        "hit": 0.0,
+        "recall": 0.0,
+        "full_coverage": 0.0,
+        "mrr": 0.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 0.5
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 0.5
+      }
+    },
+    {
+      "method": "hybrid",
+      "id": "lambda_compare",
+      "question": "lambda = 0.001 和 lambda = 0.01 相比，哪个在 SantaFe 上表现更好？",
+      "split": "existing",
+      "retrieved_ids": [
+        23,
+        22,
+        18,
+        8,
+        24
+      ],
+      "elapsed_ms": 13.531100004911423,
+      "rerank_applied": false,
+      "fallback_reason": null,
+      "retrieve_ms": null,
+      "rerank_ms": null,
+      "usage_tokens": null,
+      "cost": null,
+      "@1": {
+        "hit": 0.0,
+        "recall": 0.0,
+        "full_coverage": 0.0,
+        "mrr": 0.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 0.5
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 0.5
+      }
+    },
+    {
+      "method": "hybrid",
+      "id": "holdout_state_variables",
+      "question": "当前 DFB 数值模拟的状态变量主要有哪些？复光场如何表示？",
+      "split": "holdout",
+      "retrieved_ids": [
+        9,
+        56,
+        8,
+        46,
+        45
+      ],
+      "elapsed_ms": 14.838000002782792,
+      "rerank_applied": false,
+      "fallback_reason": null,
+      "retrieve_ms": null,
+      "rerank_ms": null,
+      "usage_tokens": null,
+      "cost": null,
+      "@1": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "method": "hybrid",
+      "id": "holdout_iq_dimension_formula",
+      "question": "IQ Readout 中每个虚拟节点得到几个状态？Reservoir State Dimension 与 Nv 是什么关系？",
+      "split": "holdout",
+      "retrieved_ids": [
+        10,
+        11,
+        2,
+        13,
+        14
+      ],
+      "elapsed_ms": 13.004300009924918,
+      "rerank_applied": false,
+      "fallback_reason": null,
+      "retrieve_ms": null,
+      "rerank_ms": null,
+      "usage_tokens": null,
+      "cost": null,
+      "@1": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "method": "hybrid",
+      "id": "holdout_xf_scan_range",
+      "question": "曾使用 IQ State 对 XF 扫描时，扫描范围是多少？",
+      "split": "holdout",
+      "retrieved_ids": [
+        19,
+        18,
+        25,
+        2,
+        11
+      ],
+      "elapsed_ms": 15.461900038644671,
+      "rerank_applied": false,
+      "fallback_reason": null,
+      "retrieve_ms": null,
+      "rerank_ms": null,
+      "usage_tokens": null,
+      "cost": null,
+      "@1": {
+        "hit": 1.0,
+        "recall": 0.5,
+        "full_coverage": 0.0,
+        "mrr": 1.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "method": "hybrid",
+      "id": "holdout_linear_mc_sum",
+      "question": "Linear Memory Capacity 如何由各 delay 的 MC_d 汇总？它主要反映什么能力？",
+      "split": "holdout",
+      "retrieved_ids": [
+        30,
+        28,
+        29,
+        34,
+        27
+      ],
+      "elapsed_ms": 14.126599999144673,
+      "rerank_applied": false,
+      "fallback_reason": null,
+      "retrieve_ms": null,
+      "rerank_ms": null,
+      "usage_tokens": null,
+      "cost": null,
+      "@1": {
+        "hit": 1.0,
+        "recall": 0.5,
+        "full_coverage": 0.0,
+        "mrr": 1.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "method": "hybrid",
+      "id": "holdout_mc_program_preset",
+      "question": "近期 350 ps Memory Capacity 实验使用的程序名和 preset 分别是什么？",
+      "split": "holdout",
+      "retrieved_ids": [
+        32,
+        33,
+        27,
+        34,
+        30
+      ],
+      "elapsed_ms": 13.584100001025945,
+      "rerank_applied": false,
+      "fallback_reason": null,
+      "retrieve_ms": null,
+      "rerank_ms": null,
+      "usage_tokens": null,
+      "cost": null,
+      "@1": {
+        "hit": 1.0,
+        "recall": 0.5,
+        "full_coverage": 0.0,
+        "mrr": 1.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "method": "hybrid",
+      "id": "holdout_relaxation_oscillation",
+      "question": "激光器 relaxation oscillation 的频率大约是多少？对应时间尺度大约是什么量级？",
+      "split": "holdout",
+      "retrieved_ids": [
+        38,
+        37,
+        36,
+        39,
+        56
+      ],
+      "elapsed_ms": 13.638800010085106,
+      "rerank_applied": false,
+      "fallback_reason": null,
+      "retrieve_ms": null,
+      "rerank_ms": null,
+      "usage_tokens": null,
+      "cost": null,
+      "@1": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "method": "hybrid",
+      "id": "holdout_dfb_params_xi_df",
+      "question": "当前长期使用的一组 DFB 参数里，BB、输入注入 XI 和频率失谐 DF 分别是多少？",
+      "split": "holdout",
+      "retrieved_ids": [
+        39,
+        7,
+        40,
+        41,
+        8
+      ],
+      "elapsed_ms": 13.432800013106316,
+      "rerank_applied": false,
+      "fallback_reason": null,
+      "retrieve_ms": null,
+      "rerank_ms": null,
+      "usage_tokens": null,
+      "cost": null,
+      "@1": {
+        "hit": 1.0,
+        "recall": 0.3333333333333333,
+        "full_coverage": 0.0,
+        "mrr": 1.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "method": "hybrid",
+      "id": "holdout_rp_correction",
+      "question": "RP 曾经被错误设置成多少？修正后的公式是什么？",
+      "split": "holdout",
+      "retrieved_ids": [
+        42,
+        43,
+        40,
+        41,
+        2
+      ],
+      "elapsed_ms": 13.407999998889863,
+      "rerank_applied": false,
+      "fallback_reason": null,
+      "retrieve_ms": null,
+      "rerank_ms": null,
+      "usage_tokens": null,
+      "cost": null,
+      "@1": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "method": "hybrid_rerank",
+      "id": "intensity_readout_dim",
+      "question": "Intensity Readout 如何定义？当 Nv=250 时状态维度是多少？",
+      "split": "existing",
+      "retrieved_ids": [
+        11,
+        10,
+        12,
+        15,
+        46
+      ],
+      "elapsed_ms": 3296.7149000032805,
+      "rerank_applied": true,
+      "fallback_reason": null,
+      "retrieve_ms": 13.432100007776171,
+      "rerank_ms": 3283.1701999530196,
+      "usage_tokens": 2378,
+      "cost": "unknown",
+      "@1": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "method": "hybrid_rerank",
+      "id": "quadratic_mc_target",
+      "question": "当前 Quadratic Memory Capacity 使用什么形式的目标函数？是否包含 single-delay Legendre polynomial 项？",
+      "split": "existing",
+      "retrieved_ids": [
+        31,
+        30,
+        32,
+        59,
+        8
+      ],
+      "elapsed_ms": 4869.720500020776,
+      "rerank_applied": true,
+      "fallback_reason": null,
+      "retrieve_ms": 16.47119998233393,
+      "rerank_ms": 4853.141100029461,
+      "usage_tokens": 2306,
+      "cost": "unknown",
+      "@1": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "method": "hybrid_rerank",
+      "id": "ridge_lambda_selection",
+      "question": "Ridge Regression 的正则化参数 lambda 如何选择？",
+      "split": "existing",
+      "retrieved_ids": [
+        22,
+        2,
+        23,
+        21,
+        8
+      ],
+      "elapsed_ms": 6164.912499953061,
+      "rerank_applied": false,
+      "fallback_reason": "RerankError: RemoteProtocolError: Server disconnected without sending a response.",
+      "retrieve_ms": 12.757599994074553,
+      "rerank_ms": 6152.015700004995,
+      "usage_tokens": null,
+      "cost": "unknown",
+      "@1": {
+        "hit": 0.0,
+        "recall": 0.0,
+        "full_coverage": 0.0,
+        "mrr": 0.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 0.3333333333333333
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 0.3333333333333333
+      }
+    },
+    {
+      "method": "hybrid_rerank",
+      "id": "iq_vs_intensity_dim",
+      "question": "在 DFB 激光储备计算中，IQ Readout 和 Intensity Readout 有什么区别？当 Nv=250 时，两者的状态维度分别是多少？",
+      "split": "existing",
+      "retrieved_ids": [
+        10,
+        11,
+        12,
+        9,
+        46
+      ],
+      "elapsed_ms": 3364.895000006072,
+      "rerank_applied": true,
+      "fallback_reason": null,
+      "retrieve_ms": 18.857400049455464,
+      "rerank_ms": 3345.9074000129476,
+      "usage_tokens": 2833,
+      "cost": "unknown",
+      "@1": {
+        "hit": 1.0,
+        "recall": 0.5,
+        "full_coverage": 0.0,
+        "mrr": 1.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "method": "hybrid_rerank",
+      "id": "santafe_metric",
+      "question": "Santa Fe 时间序列预测任务的主要评价指标是什么？",
+      "split": "existing",
+      "retrieved_ids": [
+        17,
+        18,
+        1,
+        59,
+        50
+      ],
+      "elapsed_ms": 3442.2122000250965,
+      "rerank_applied": true,
+      "fallback_reason": null,
+      "retrieve_ms": 15.963900019414723,
+      "rerank_ms": 3426.1174999992363,
+      "usage_tokens": 2231,
+      "cost": "unknown",
+      "@1": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "method": "hybrid_rerank",
+      "id": "input_mask",
+      "question": "输入数据进入激光器之前使用什么形式的 Mask？",
+      "split": "existing",
+      "retrieved_ids": [
+        15,
+        4,
+        3,
+        16,
+        47
+      ],
+      "elapsed_ms": 3608.5378999705426,
+      "rerank_applied": true,
+      "fallback_reason": null,
+      "retrieve_ms": 20.466400019358844,
+      "rerank_ms": 3587.921800033655,
+      "usage_tokens": 2408,
+      "cost": "unknown",
+      "@1": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "method": "hybrid_rerank",
+      "id": "linear_mc_target",
+      "question": "Linear Memory Capacity 的目标函数是什么？",
+      "split": "existing",
+      "retrieved_ids": [
+        28,
+        30,
+        59,
+        50,
+        1
+      ],
+      "elapsed_ms": 3079.3103000032715,
+      "rerank_applied": true,
+      "fallback_reason": null,
+      "retrieve_ms": 14.701200008857995,
+      "rerank_ms": 3064.4527999684215,
+      "usage_tokens": 2061,
+      "cost": "unknown",
+      "@1": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "method": "hybrid_rerank",
+      "id": "mnist_seed",
+      "question": "MNIST 实验使用的随机种子是多少？",
+      "split": "existing",
+      "retrieved_ids": [
+        26,
+        24,
+        25,
+        22,
+        43
+      ],
+      "elapsed_ms": 1886.4366000052541,
+      "rerank_applied": false,
+      "fallback_reason": "RerankError: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)",
+      "retrieve_ms": 16.47530001355335,
+      "rerank_ms": 1869.788299954962,
+      "usage_tokens": null,
+      "cost": "unknown",
+      "@1": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "method": "hybrid_rerank",
+      "id": "mc_working_point",
+      "question": "近期 Memory Capacity 实验的工作点 theta 和虚拟节点数 Nv 分别是多少？",
+      "split": "existing",
+      "retrieved_ids": [
+        33,
+        32,
+        26,
+        44,
+        27
+      ],
+      "elapsed_ms": 4533.8986000278965,
+      "rerank_applied": true,
+      "fallback_reason": null,
+      "retrieve_ms": 17.904000007547438,
+      "rerank_ms": 4515.854500001296,
+      "usage_tokens": 2332,
+      "cost": "unknown",
+      "@1": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "method": "hybrid_rerank",
+      "id": "xf_anomaly",
+      "question": "XF 扫描中，小反馈区域的 NMSE 出现了什么反常现象？",
+      "split": "existing",
+      "retrieved_ids": [
+        20,
+        21,
+        18,
+        19,
+        25
+      ],
+      "elapsed_ms": 4198.676800006069,
+      "rerank_applied": true,
+      "fallback_reason": null,
+      "retrieve_ms": 16.655299987178296,
+      "rerank_ms": 4181.860499957111,
+      "usage_tokens": 2711,
+      "cost": "unknown",
+      "@1": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "method": "hybrid_rerank",
+      "id": "node_interval",
+      "question": "DT = 1 ns、Nv = 250 时虚拟节点之间的间隔大约是多少？",
+      "split": "existing",
+      "retrieved_ids": [
+        15,
+        44,
+        43,
+        14,
+        10
+      ],
+      "elapsed_ms": 4353.070100012701,
+      "rerank_applied": true,
+      "fallback_reason": null,
+      "retrieve_ms": 20.04289999604225,
+      "rerank_ms": 4332.857100002002,
+      "usage_tokens": 2575,
+      "cost": "unknown",
+      "@1": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "method": "hybrid_rerank",
+      "id": "lambda_compare",
+      "question": "lambda = 0.001 和 lambda = 0.01 相比，哪个在 SantaFe 上表现更好？",
+      "split": "existing",
+      "retrieved_ids": [
+        22,
+        23,
+        18,
+        8,
+        34
+      ],
+      "elapsed_ms": 4376.385000010487,
+      "rerank_applied": true,
+      "fallback_reason": null,
+      "retrieve_ms": 16.88889996148646,
+      "rerank_ms": 4359.403699985705,
+      "usage_tokens": 2626,
+      "cost": "unknown",
+      "@1": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "method": "hybrid_rerank",
+      "id": "holdout_state_variables",
+      "question": "当前 DFB 数值模拟的状态变量主要有哪些？复光场如何表示？",
+      "split": "holdout",
+      "retrieved_ids": [
+        9,
+        56,
+        49,
+        45,
+        8
+      ],
+      "elapsed_ms": 5167.181700002402,
+      "rerank_applied": true,
+      "fallback_reason": null,
+      "retrieve_ms": 17.3744999920018,
+      "rerank_ms": 5149.674299987964,
+      "usage_tokens": 2464,
+      "cost": "unknown",
+      "@1": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "method": "hybrid_rerank",
+      "id": "holdout_iq_dimension_formula",
+      "question": "IQ Readout 中每个虚拟节点得到几个状态？Reservoir State Dimension 与 Nv 是什么关系？",
+      "split": "holdout",
+      "retrieved_ids": [
+        10,
+        11,
+        46,
+        33,
+        9
+      ],
+      "elapsed_ms": 6530.614499992225,
+      "rerank_applied": true,
+      "fallback_reason": null,
+      "retrieve_ms": 18.44730001175776,
+      "rerank_ms": 6512.023599992972,
+      "usage_tokens": 2478,
+      "cost": "unknown",
+      "@1": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "method": "hybrid_rerank",
+      "id": "holdout_xf_scan_range",
+      "question": "曾使用 IQ State 对 XF 扫描时，扫描范围是多少？",
+      "split": "holdout",
+      "retrieved_ids": [
+        19,
+        18,
+        25,
+        2,
+        11
+      ],
+      "elapsed_ms": 1777.918600011617,
+      "rerank_applied": false,
+      "fallback_reason": "RerankError: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)",
+      "retrieve_ms": 12.849199993070215,
+      "rerank_ms": 1764.9550000205636,
+      "usage_tokens": null,
+      "cost": "unknown",
+      "@1": {
+        "hit": 1.0,
+        "recall": 0.5,
+        "full_coverage": 0.0,
+        "mrr": 1.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "method": "hybrid_rerank",
+      "id": "holdout_linear_mc_sum",
+      "question": "Linear Memory Capacity 如何由各 delay 的 MC_d 汇总？它主要反映什么能力？",
+      "split": "holdout",
+      "retrieved_ids": [
+        29,
+        30,
+        28,
+        1,
+        33
+      ],
+      "elapsed_ms": 3638.24509998085,
+      "rerank_applied": true,
+      "fallback_reason": null,
+      "retrieve_ms": 13.045400031842291,
+      "rerank_ms": 3625.1453000004403,
+      "usage_tokens": 2271,
+      "cost": "unknown",
+      "@1": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "method": "hybrid_rerank",
+      "id": "holdout_mc_program_preset",
+      "question": "近期 350 ps Memory Capacity 实验使用的程序名和 preset 分别是什么？",
+      "split": "holdout",
+      "retrieved_ids": [
+        32,
+        33,
+        27,
+        34,
+        30
+      ],
+      "elapsed_ms": 2143.6560999718495,
+      "rerank_applied": false,
+      "fallback_reason": "RerankError: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)",
+      "retrieve_ms": 18.463400017935783,
+      "rerank_ms": 2125.0545000075363,
+      "usage_tokens": null,
+      "cost": "unknown",
+      "@1": {
+        "hit": 1.0,
+        "recall": 0.5,
+        "full_coverage": 0.0,
+        "mrr": 1.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "method": "hybrid_rerank",
+      "id": "holdout_relaxation_oscillation",
+      "question": "激光器 relaxation oscillation 的频率大约是多少？对应时间尺度大约是什么量级？",
+      "split": "holdout",
+      "retrieved_ids": [
+        38,
+        37,
+        44,
+        54,
+        47
+      ],
+      "elapsed_ms": 3250.5328999832273,
+      "rerank_applied": true,
+      "fallback_reason": null,
+      "retrieve_ms": 17.581400054041296,
+      "rerank_ms": 3232.8592000412755,
+      "usage_tokens": 2568,
+      "cost": "unknown",
+      "@1": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "method": "hybrid_rerank",
+      "id": "holdout_dfb_params_xi_df",
+      "question": "当前长期使用的一组 DFB 参数里，BB、输入注入 XI 和频率失谐 DF 分别是多少？",
+      "split": "holdout",
+      "retrieved_ids": [
+        39,
+        7,
+        40,
+        41,
+        8
+      ],
+      "elapsed_ms": 2904.2565999552608,
+      "rerank_applied": false,
+      "fallback_reason": "RerankError: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)",
+      "retrieve_ms": 16.608300036750734,
+      "rerank_ms": 2887.571500032209,
+      "usage_tokens": null,
+      "cost": "unknown",
+      "@1": {
+        "hit": 1.0,
+        "recall": 0.3333333333333333,
+        "full_coverage": 0.0,
+        "mrr": 1.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      }
+    },
+    {
+      "method": "hybrid_rerank",
+      "id": "holdout_rp_correction",
+      "question": "RP 曾经被错误设置成多少？修正后的公式是什么？",
+      "split": "holdout",
+      "retrieved_ids": [
+        42,
+        43,
+        40,
+        41,
+        2
+      ],
+      "elapsed_ms": 2890.3279999503866,
+      "rerank_applied": false,
+      "fallback_reason": "RerankError: ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)",
+      "retrieve_ms": 17.89499999722466,
+      "rerank_ms": 2872.2946000052616,
+      "usage_tokens": null,
+      "cost": "unknown",
+      "@1": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@3": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      },
+      "@5": {
+        "hit": 1.0,
+        "recall": 1.0,
+        "full_coverage": 1.0,
+        "mrr": 1.0
+      }
+    }
+  ],
+  "split_summary": {
+    "n_by_split": {
+      "existing": 12,
+      "holdout": 8
+    },
+    "results_by_split": {
+      "dense": {
+        "existing": {
+          "@1": {
+            "hit": 0.6666666666666666,
+            "recall": 0.6666666666666666,
+            "full_coverage": 0.6666666666666666,
+            "mrr": 0.6666666666666666
+          },
+          "@3": {
+            "hit": 0.8333333333333334,
+            "recall": 0.8333333333333334,
+            "full_coverage": 0.8333333333333334,
+            "mrr": 0.75
+          },
+          "@5": {
+            "hit": 0.9166666666666666,
+            "recall": 0.875,
+            "full_coverage": 0.8333333333333334,
+            "mrr": 0.7666666666666666
+          }
+        },
+        "holdout": {
+          "@1": {
+            "hit": 0.875,
+            "recall": 0.6666666666666666,
+            "full_coverage": 0.5,
+            "mrr": 0.875
+          },
+          "@3": {
+            "hit": 1.0,
+            "recall": 0.9375,
+            "full_coverage": 0.875,
+            "mrr": 0.9375
+          },
+          "@5": {
+            "hit": 1.0,
+            "recall": 1.0,
+            "full_coverage": 1.0,
+            "mrr": 0.9375
+          }
+        }
+      },
+      "bm25": {
+        "existing": {
+          "@1": {
+            "hit": 0.6666666666666666,
+            "recall": 0.6666666666666666,
+            "full_coverage": 0.6666666666666666,
+            "mrr": 0.6666666666666666
+          },
+          "@3": {
+            "hit": 0.9166666666666666,
+            "recall": 0.9166666666666666,
+            "full_coverage": 0.9166666666666666,
+            "mrr": 0.7916666666666666
+          },
+          "@5": {
+            "hit": 1.0,
+            "recall": 1.0,
+            "full_coverage": 1.0,
+            "mrr": 0.8125
+          }
+        },
+        "holdout": {
+          "@1": {
+            "hit": 0.875,
+            "recall": 0.8125,
+            "full_coverage": 0.75,
+            "mrr": 0.875
+          },
+          "@3": {
+            "hit": 1.0,
+            "recall": 1.0,
+            "full_coverage": 1.0,
+            "mrr": 0.9375
+          },
+          "@5": {
+            "hit": 1.0,
+            "recall": 1.0,
+            "full_coverage": 1.0,
+            "mrr": 0.9375
+          }
+        }
+      },
+      "hybrid": {
+        "existing": {
+          "@1": {
+            "hit": 0.5833333333333334,
+            "recall": 0.5833333333333334,
+            "full_coverage": 0.5833333333333334,
+            "mrr": 0.5833333333333334
+          },
+          "@3": {
+            "hit": 1.0,
+            "recall": 1.0,
+            "full_coverage": 1.0,
+            "mrr": 0.75
+          },
+          "@5": {
+            "hit": 1.0,
+            "recall": 1.0,
+            "full_coverage": 1.0,
+            "mrr": 0.75
+          }
+        },
+        "holdout": {
+          "@1": {
+            "hit": 1.0,
+            "recall": 0.7291666666666666,
+            "full_coverage": 0.5,
+            "mrr": 1.0
+          },
+          "@3": {
+            "hit": 1.0,
+            "recall": 1.0,
+            "full_coverage": 1.0,
+            "mrr": 1.0
+          },
+          "@5": {
+            "hit": 1.0,
+            "recall": 1.0,
+            "full_coverage": 1.0,
+            "mrr": 1.0
+          }
+        }
+      },
+      "hybrid_rerank": {
+        "existing": {
+          "@1": {
+            "hit": 0.9166666666666666,
+            "recall": 0.875,
+            "full_coverage": 0.8333333333333334,
+            "mrr": 0.9166666666666666
+          },
+          "@3": {
+            "hit": 1.0,
+            "recall": 1.0,
+            "full_coverage": 1.0,
+            "mrr": 0.9444444444444445
+          },
+          "@5": {
+            "hit": 1.0,
+            "recall": 1.0,
+            "full_coverage": 1.0,
+            "mrr": 0.9444444444444445
+          }
+        },
+        "holdout": {
+          "@1": {
+            "hit": 1.0,
+            "recall": 0.7916666666666666,
+            "full_coverage": 0.625,
+            "mrr": 1.0
+          },
+          "@3": {
+            "hit": 1.0,
+            "recall": 1.0,
+            "full_coverage": 1.0,
+            "mrr": 1.0
+          },
+          "@5": {
+            "hit": 1.0,
+            "recall": 1.0,
+            "full_coverage": 1.0,
+            "mrr": 1.0
+          }
+        }
+      }
+    }
+  },
+  "run_info": {
+    "n_total": 20,
+    "n_existing": 12,
+    "n_holdout": 8,
+    "used_real_embedding": true,
+    "used_real_rerank": true,
+    "methods": [
+      "dense",
+      "bm25",
+      "hybrid",
+      "hybrid_rerank"
+    ]
+  }
+}

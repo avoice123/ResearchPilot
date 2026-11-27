@@ -5,7 +5,7 @@ import re
 from collections import Counter
 from typing import Callable, Sequence
 
-from config import get_settings
+from config import RAG_SEARCH_METHODS, get_settings
 from llm_service import get_client, ask_llm
 
 
@@ -19,12 +19,13 @@ def load_document(path):
     return text
 
 
-def split_text(text,size=200,overlap=50):
+def split_text(text,size=200,overlap=50, return_offsets=False):
     """按字符滑动窗口切分：窗口 size，相邻块重叠 overlap。
 
     参数要求 size > 0 且 0 <= overlap < size（否则步长 <= 0，原实现会报错或死循环）。
     空文本 / 纯空白文本返回 []。当某一块已经覆盖到文本末尾就停止，
     不再产生“完全包含在上一块里”的尾部碎片。
+    return_offsets=True 时返回 (chunk, char_start, char_end)，供建索引时写入来源位置。
     """
     if not isinstance(size, int) or not isinstance(overlap, int):
         raise TypeError("size 和 overlap 必须是整数")
@@ -36,7 +37,11 @@ def split_text(text,size=200,overlap=50):
         return []
     chunks=[]
     for i in range (0,len(text),size-overlap):
-        chunks.append(text[i:i+size])
+        piece = text[i:i+size]
+        if return_offsets:
+            chunks.append((piece, i, min(len(text), i + size)))
+        else:
+            chunks.append(piece)
         if i + size >= len(text):
             break
     return chunks
@@ -45,6 +50,114 @@ def split_text(text,size=200,overlap=50):
 def chunk_key(text: str) -> str:
     """基于内容的稳定 ID（同样的文本永远得到同样的 key），用于替代易变的序号 ID。"""
     return hashlib.sha1(text.encode("utf-8")).hexdigest()[:12]
+
+
+# 允许写入索引第 4 项、并在检索结果中露出的来源字段。
+# 只使用仓库里真实存在或建索引时显式提供的信息，不虚构文件名或页码。
+SOURCE_METADATA_FIELDS = (
+    "source_file", "source_path", "title", "section", "page", "part",
+    "char_start", "char_end", "experiment_id",
+)
+_HEADING_RE = re.compile(r"^(#{1,6})\s+(.+?)\s*$", re.MULTILINE)
+
+
+def _clean_source_fields(data) -> dict:
+    if not isinstance(data, dict):
+        return {}
+    out = {}
+    for key in SOURCE_METADATA_FIELDS:
+        value = data.get(key)
+        if value is None or value == "":
+            continue
+        out[key] = value
+    return out
+
+
+def extract_markdown_headings(text: str) -> list[tuple[int, str]]:
+    """从块文本中抽出 Markdown 标题，返回 [(级别, 标题), ...]。"""
+    found = []
+    for match in _HEADING_RE.finditer(text or ""):
+        title = match.group(2).strip()
+        if title:
+            found.append((len(match.group(1)), title))
+    return found
+
+
+def source_metadata_for_item(item, inferred: dict | None = None) -> dict:
+    """从一条索引记录构造可溯源元数据。
+
+    索引项为 (text, chunk_id, embedding) 或 (text, chunk_id, embedding, source_dict)。
+    始终提供 chunk_id、chunk_key；其它字段仅在第 4 项里已有，或能从块内/语料标题推断时才写入。
+    已存储字段优先于推断值。不凭空添加 source_file。
+    """
+    text, chunk_id = item[0], item[1]
+    stored = _clean_source_fields(item[3] if len(item) > 3 else None)
+    meta = {"chunk_id": chunk_id, "chunk_key": chunk_key(text) if isinstance(text, str) else None}
+    meta.update(stored)
+    inherited = inferred.get(chunk_id) if inferred else None
+    headings = extract_markdown_headings(text if isinstance(text, str) else "")
+    if "title" not in meta:
+        if inherited and inherited.get("title"):
+            meta["title"] = inherited["title"]
+        elif headings:
+            # 本块若有一级标题用它做 title，否则用本块第一条标题
+            level1 = [title for level, title in headings if level == 1]
+            meta["title"] = level1[0] if level1 else headings[0][1]
+    if "section" not in meta:
+        if headings:
+            meta["section"] = headings[-1][1]
+        elif inherited and inherited.get("section"):
+            meta["section"] = inherited["section"]
+    return {k: v for k, v in meta.items() if v is not None and v != ""}
+
+
+def infer_index_sources(chunk_index) -> dict:
+    """按索引顺序把最近一次出现的文档标题（#）和章节标题（#/##/...）向后继承。
+
+    推断只来自块文本里已有的 Markdown 标题，不发明来源文件。
+    """
+    inferred: dict = {}
+    title = None
+    section = None
+    for item in chunk_index or []:
+        cid = item[1]
+        headings = extract_markdown_headings(item[0] if item else "")
+        for level, heading in headings:
+            section = heading
+            if level == 1:
+                title = heading
+        inferred[cid] = {"title": title, "section": section}
+    return inferred
+
+
+def attach_source_metadata(hits, chunk_index=None) -> list[dict]:
+    """给检索命中补上来源元数据。search_chunks / BM25 / hybrid 的三元组都可以用。"""
+    inferred = infer_index_sources(chunk_index) if chunk_index else {}
+    lookup = {}
+    if chunk_index:
+        lookup = {item[1]: source_metadata_for_item(item, inferred) for item in chunk_index}
+    out = []
+    for hit in hits or []:
+        if isinstance(hit, dict):
+            text = hit.get("text") if hit.get("text") is not None else hit.get("chunk")
+            score = hit.get("score")
+            cid = hit.get("chunk_id")
+        else:
+            text, score, cid = hit[0], hit[1], hit[2]
+        source = dict(lookup.get(cid) or source_metadata_for_item((text, cid, None), inferred))
+        out.append({
+            "chunk_id": cid,
+            "chunk_key": source.get("chunk_key") or (chunk_key(text) if isinstance(text, str) and text else None),
+            "score": score,
+            "text": text,
+            "source": source,
+        })
+    return out
+
+
+def format_knowledge_hits(hits, chunk_index=None) -> dict:
+    """Agent 工具输出形态：带溯源字段的 hits 列表。"""
+    return {"hits": attach_source_metadata(hits, chunk_index)}
 
 
 def validate_embedding(vector, expected_dim: int | None = None) -> list[float]:
@@ -60,16 +173,39 @@ def validate_embedding(vector, expected_dim: int | None = None) -> list[float]:
     return cleaned
 
 
-def build_chunk_index(chunks: list[str], embed_fn: Callable[[str], list[float]] | None = None):
+def build_chunk_index(chunks: list, embed_fn: Callable[[str], list[float]] | None = None,
+                      *, source=None, origins=None):
+    """构建 (text, chunk_id, embedding[, source]) 索引。
+
+    默认仍返回三元组，兼容已有索引。传入 source（整篇文档共享）或 origins（按块）
+    时，把已提供的来源字段写入可选的第 4 项。chunks 也可以是 (text, char_start, char_end)
+    或 (text, origin_dict)。空块会被跳过，chunk_id 仍使用输入序号。
+    """
     embed_fn = embed_fn or get_embedding
+    shared = _clean_source_fields(source)
     result=[]
     dim = None
     for i, chunk in enumerate(chunks):
-        if not chunk or not chunk.strip():
+        origin = {}
+        text = chunk
+        if isinstance(chunk, (tuple, list)) and chunk and not isinstance(chunk, (str, bytes)):
+            text = chunk[0]
+            if len(chunk) >= 3 and isinstance(chunk[1], int) and isinstance(chunk[2], int):
+                origin = {"char_start": chunk[1], "char_end": chunk[2]}
+            elif len(chunk) >= 2 and isinstance(chunk[1], dict):
+                origin = _clean_source_fields(chunk[1])
+        if not text or not str(text).strip():
             continue  # 空块没有检索意义
-        embedding_vector = validate_embedding(embed_fn(chunk), dim)
+        embedding_vector = validate_embedding(embed_fn(text), dim)
         dim = len(embedding_vector)
-        result.append((chunk, i, embedding_vector))
+        meta = dict(shared)
+        if origins and i < len(origins):
+            meta.update(_clean_source_fields(origins[i]))
+        meta.update(origin)
+        if meta:
+            result.append((text, i, embedding_vector, meta))
+        else:
+            result.append((text, i, embedding_vector))
     return result
 
 
@@ -112,7 +248,9 @@ def search_chunks(question:str,chunk_index,top_k=3, query_vector: list[float] | 
     else:
         query_vector = validate_embedding(query_vector)
     result=[]
-    for chunk, i, embedding_vector in chunk_index:
+    for item in chunk_index:
+        # 兼容三元组与带可选来源字典的四元组
+        chunk, i, embedding_vector = item[0], item[1], item[2]
         score = cosine_similarity(query_vector, embedding_vector)
         result.append((chunk,score,i))
     result.sort(key=lambda x:x[1],reverse=True)
@@ -223,6 +361,43 @@ def search_chunks_hybrid(question: str, chunk_index, top_k=3, query_vector=None,
     return rrf_fuse([dense, sparse], k=rrf_k)[:top_k]
 
 
+def normalize_search_method(method: str) -> str:
+    if not isinstance(method, str) or not method.strip():
+        raise ValueError(
+            f"检索方法必须是 {', '.join(RAG_SEARCH_METHODS)} 之一，当前值为 {method!r}"
+        )
+    value = method.strip().lower()
+    if value not in RAG_SEARCH_METHODS:
+        raise ValueError(
+            f"检索方法必须是 {', '.join(RAG_SEARCH_METHODS)} 之一，当前值为 {method!r}"
+        )
+    return value
+
+
+def search_by_method(
+    method: str,
+    question: str,
+    chunk_index,
+    top_k=3,
+    query_vector=None,
+    candidate_k: int = 20,
+    rrf_k: int = 60,
+):
+    """按方法分发到已有的 Dense / BM25 / Hybrid 实现，不重新实现检索。
+
+    bm25 不生成 Embedding；dense / hybrid 在未传入 query_vector 时各只调用一次 Embedding。
+    """
+    method = normalize_search_method(method)
+    if method == "bm25":
+        return search_chunks_bm25(question, chunk_index, top_k)
+    if method == "dense":
+        return search_chunks(question, chunk_index, top_k, query_vector=query_vector)
+    return search_chunks_hybrid(
+        question, chunk_index, top_k, query_vector=query_vector,
+        candidate_k=candidate_k, rrf_k=rrf_k,
+    )
+
+
 def answer_chunks(question:str,chunk_index)->str:
     search_result=search_chunks(question,chunk_index)
     if not search_result:
@@ -262,6 +437,7 @@ def load_chunk_index(path):
     dims = {len(item[2]) for item in data}
     if len(dims) > 1:
         raise ValueError(f"知识索引中的向量维度不一致: {sorted(dims)}")
+    # 允许可选第 4 项来源字典；旧的三元组索引仍可直接使用。
     return data
 
 if __name__ == "__main__":

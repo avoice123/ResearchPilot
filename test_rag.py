@@ -136,3 +136,20 @@ def test_legacy_evaluate_retrieval_supports_gold_ids():
     assert (hit, recall, full) == (1.0, 1.0, 1.0)
     with pytest.raises(ValueError):
         evaluate_retrieval([], index)
+
+
+def test_source_metadata_roundtrip(tmp_path):
+    from rag import attach_source_metadata, load_chunk_index, save_chunk_index, source_metadata_for_item
+    index = build_chunk_index(
+        [("hello world", 0, 11)],
+        embed_fn=lambda _t: [1.0, 0.0],
+        source={"source_file": "doc.txt", "title": "Hello"},
+    )
+    path = tmp_path / "idx.json"
+    save_chunk_index(index, path)
+    loaded = load_chunk_index(path)
+    assert loaded[0][3]["source_file"] == "doc.txt"
+    meta = source_metadata_for_item(loaded[0])
+    assert meta["char_start"] == 0 and meta["char_end"] == 11
+    hits = attach_source_metadata([("hello world", 0.9, 0)], loaded)
+    assert hits[0]["source"]["title"] == "Hello"

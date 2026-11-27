@@ -7,3 +7,8 @@ scipy>=1.13
 pytest>=8.0
 httpx
 streamlit>=1.40
+# Langfuse 为可选依赖。已在隔离环境核对 langfuse==5.2.0；未安装时项目与默认离线测试仍可运行：
+# pip install langfuse==5.2.0
+# mem0ai 为可选依赖，默认关闭（MEM0_ENABLED=false）。未安装时项目与默认离线测试仍可运行。
+# 若要启用长期记忆：pip install mem0ai
+# 接入时由适配层把 LLM / Embedder 配到百炼 DashScope 兼容模式，不要默认走 OpenAI 或 Mem0 Cloud。

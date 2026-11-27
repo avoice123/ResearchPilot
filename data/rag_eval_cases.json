@@ -1,26 +1,189 @@
 [
-  {"id": "intensity_readout_dim", "question": "Intensity Readout 如何定义？当 Nv=250 时状态维度是多少？",
-   "gold_evidence": ["只使用光强", "Intensity State Dimension = 250"], "legacy_gold_ids": [11]},
-  {"id": "quadratic_mc_target", "question": "当前 Quadratic Memory Capacity 使用什么形式的目标函数？是否包含 single-delay Legendre polynomial 项？",
-   "gold_evidence": ["cross-delay quadratic target", "没有加入 single-delay P2 / Legendre polynomial 项"], "legacy_gold_ids": [31]},
-  {"id": "ridge_lambda_selection", "question": "Ridge Regression 的正则化参数 lambda 如何选择？",
-   "gold_evidence": ["Validation Set 选择 lambda"], "legacy_gold_ids": [23]},
-  {"id": "iq_vs_intensity_dim", "question": "在 DFB 激光储备计算中，IQ Readout 和 Intensity Readout 有什么区别？当 Nv=250 时，两者的状态维度分别是多少？",
-   "gold_evidence": ["IQ State Dimension = 500", "Intensity State Dimension = 250"], "legacy_gold_ids": [10, 11]},
-  {"id": "santafe_metric", "question": "Santa Fe 时间序列预测任务的主要评价指标是什么？",
-   "gold_evidence": ["NMSE（Normalized Mean Square Error）"]},
-  {"id": "input_mask", "question": "输入数据进入激光器之前使用什么形式的 Mask？",
-   "gold_evidence": ["+1 / -1 二值随机 Mask"]},
-  {"id": "linear_mc_target", "question": "Linear Memory Capacity 的目标函数是什么？",
-   "gold_evidence": ["y_d(n) = u(n-d)"]},
-  {"id": "mnist_seed", "question": "MNIST 实验使用的随机种子是多少？",
-   "gold_evidence": ["RNG_SEED = 42"]},
-  {"id": "mc_working_point", "question": "近期 Memory Capacity 实验的工作点 theta 和虚拟节点数 Nv 分别是多少？",
-   "gold_evidence": ["theta = 350 ps**\n\npreset", "**Nv = 50**"]},
-  {"id": "xf_anomaly", "question": "XF 扫描中，小反馈区域的 NMSE 出现了什么反常现象？",
-   "gold_evidence": ["NMSE 最初反而变差"]},
-  {"id": "node_interval", "question": "DT = 1 ns、Nv = 250 时虚拟节点之间的间隔大约是多少？",
-   "gold_evidence": ["4 ps"]},
-  {"id": "lambda_compare", "question": "lambda = 0.001 和 lambda = 0.01 相比，哪个在 SantaFe 上表现更好？",
-   "gold_evidence": ["lambda = 0.001 的 SantaFe 表现更好"]}
+  {
+    "id": "intensity_readout_dim",
+    "question": "Intensity Readout 如何定义？当 Nv=250 时状态维度是多少？",
+    "gold_evidence": [
+      "只使用光强",
+      "Intensity State Dimension = 250"
+    ],
+    "legacy_gold_ids": [
+      11
+    ],
+    "split": "existing"
+  },
+  {
+    "id": "quadratic_mc_target",
+    "question": "当前 Quadratic Memory Capacity 使用什么形式的目标函数？是否包含 single-delay Legendre polynomial 项？",
+    "gold_evidence": [
+      "cross-delay quadratic target",
+      "没有加入 single-delay P2 / Legendre polynomial 项"
+    ],
+    "legacy_gold_ids": [
+      31
+    ],
+    "split": "existing"
+  },
+  {
+    "id": "ridge_lambda_selection",
+    "question": "Ridge Regression 的正则化参数 lambda 如何选择？",
+    "gold_evidence": [
+      "Validation Set 选择 lambda"
+    ],
+    "legacy_gold_ids": [
+      23
+    ],
+    "split": "existing"
+  },
+  {
+    "id": "iq_vs_intensity_dim",
+    "question": "在 DFB 激光储备计算中，IQ Readout 和 Intensity Readout 有什么区别？当 Nv=250 时，两者的状态维度分别是多少？",
+    "gold_evidence": [
+      "IQ State Dimension = 500",
+      "Intensity State Dimension = 250"
+    ],
+    "legacy_gold_ids": [
+      10,
+      11
+    ],
+    "split": "existing"
+  },
+  {
+    "id": "santafe_metric",
+    "question": "Santa Fe 时间序列预测任务的主要评价指标是什么？",
+    "gold_evidence": [
+      "NMSE（Normalized Mean Square Error）"
+    ],
+    "split": "existing"
+  },
+  {
+    "id": "input_mask",
+    "question": "输入数据进入激光器之前使用什么形式的 Mask？",
+    "gold_evidence": [
+      "+1 / -1 二值随机 Mask"
+    ],
+    "split": "existing"
+  },
+  {
+    "id": "linear_mc_target",
+    "question": "Linear Memory Capacity 的目标函数是什么？",
+    "gold_evidence": [
+      "y_d(n) = u(n-d)"
+    ],
+    "split": "existing"
+  },
+  {
+    "id": "mnist_seed",
+    "question": "MNIST 实验使用的随机种子是多少？",
+    "gold_evidence": [
+      "RNG_SEED = 42"
+    ],
+    "split": "existing"
+  },
+  {
+    "id": "mc_working_point",
+    "question": "近期 Memory Capacity 实验的工作点 theta 和虚拟节点数 Nv 分别是多少？",
+    "gold_evidence": [
+      "theta = 350 ps**\n\npreset",
+      "**Nv = 50**"
+    ],
+    "split": "existing"
+  },
+  {
+    "id": "xf_anomaly",
+    "question": "XF 扫描中，小反馈区域的 NMSE 出现了什么反常现象？",
+    "gold_evidence": [
+      "NMSE 最初反而变差"
+    ],
+    "split": "existing"
+  },
+  {
+    "id": "node_interval",
+    "question": "DT = 1 ns、Nv = 250 时虚拟节点之间的间隔大约是多少？",
+    "gold_evidence": [
+      "4 ps"
+    ],
+    "split": "existing"
+  },
+  {
+    "id": "lambda_compare",
+    "question": "lambda = 0.001 和 lambda = 0.01 相比，哪个在 SantaFe 上表现更好？",
+    "gold_evidence": [
+      "lambda = 0.001 的 SantaFe 表现更好"
+    ],
+    "split": "existing"
+  },
+  {
+    "id": "holdout_state_variables",
+    "split": "holdout",
+    "question": "当前 DFB 数值模拟的状态变量主要有哪些？复光场如何表示？",
+    "gold_evidence": [
+      "复光场 a",
+      "载流子变量 n",
+      "a = I + jQ"
+    ]
+  },
+  {
+    "id": "holdout_iq_dimension_formula",
+    "split": "holdout",
+    "question": "IQ Readout 中每个虚拟节点得到几个状态？Reservoir State Dimension 与 Nv 是什么关系？",
+    "gold_evidence": [
+      "每个虚拟节点得到两个状态",
+      "Reservoir State Dimension = 2 × Nv"
+    ]
+  },
+  {
+    "id": "holdout_xf_scan_range",
+    "split": "holdout",
+    "question": "曾使用 IQ State 对 XF 扫描时，扫描范围是多少？",
+    "gold_evidence": [
+      "曾使用 IQ State 对 XF 进行扫描",
+      "0 ～ 0.06"
+    ]
+  },
+  {
+    "id": "holdout_linear_mc_sum",
+    "split": "holdout",
+    "question": "Linear Memory Capacity 如何由各 delay 的 MC_d 汇总？它主要反映什么能力？",
+    "gold_evidence": [
+      "MC = Σ MC_d",
+      "短期记忆能力"
+    ]
+  },
+  {
+    "id": "holdout_mc_program_preset",
+    "split": "holdout",
+    "question": "近期 350 ps Memory Capacity 实验使用的程序名和 preset 分别是什么？",
+    "gold_evidence": [
+      "Santafe_LK_MC_350ps_v2",
+      "**original**"
+    ]
+  },
+  {
+    "id": "holdout_relaxation_oscillation",
+    "split": "holdout",
+    "question": "激光器 relaxation oscillation 的频率大约是多少？对应时间尺度大约是什么量级？",
+    "gold_evidence": [
+      "fr ≈ 10 GHz",
+      "0.1 ns 量级"
+    ]
+  },
+  {
+    "id": "holdout_dfb_params_xi_df",
+    "split": "holdout",
+    "question": "当前长期使用的一组 DFB 参数里，BB、输入注入 XI 和频率失谐 DF 分别是多少？",
+    "gold_evidence": [
+      "BB = 3.3",
+      "XI = 0.023",
+      "DF = -4 GHz"
+    ]
+  },
+  {
+    "id": "holdout_rp_correction",
+    "split": "holdout",
+    "question": "RP 曾经被错误设置成多少？修正后的公式是什么？",
+    "gold_evidence": [
+      "8 × 10^9",
+      "RP = 1.91 × 10^10 × (JJ / 1.222)"
+    ]
+  }
 ]

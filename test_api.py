@@ -11,13 +11,10 @@ def test_agent_empty_question():
                          )
     assert response.status_code == 422
 def test_agent_ask_success(monkeypatch):
-    def fake_ask(question):
-        return "这是模拟回答"
+    def fake_run(question, **kwargs):
+        return {"answer": "这是模拟回答", "task_id": "tid-success"}
 
-    monkeypatch.setattr(
-        "api.ask_with_tools",
-        fake_ask
-    )
+    monkeypatch.setattr("api.run_agent", fake_run)
 
     response = client.post(
         "/agent/ask",
@@ -26,12 +23,13 @@ def test_agent_ask_success(monkeypatch):
 
     assert response.status_code == 200
     assert response.json() == {
-        "answer": "这是模拟回答"
+        "answer": "这是模拟回答",
+        "task_id": "tid-success",
     }
 def test_agent_ask_failure(monkeypatch):
-    def fake_ask(question):
+    def fake_run(question, **kwargs):
         raise RuntimeError("模拟qwen服务器故障")
-    monkeypatch.setattr("api.ask_with_tools", fake_ask)
+    monkeypatch.setattr("api.run_agent", fake_run)
     response = client.post(
         "/agent/ask",
         json={"question":"实验1的数据是什么?"}
@@ -40,14 +38,14 @@ def test_agent_ask_failure(monkeypatch):
     assert response.json() == {"detail":"Agent service failed"}
 def test_agent_ask_argument(monkeypatch):
     received={}
-    def fake_ask(question):
+    def fake_run(question, **kwargs):
         received["question"]=question
-        return "模拟回答"
-    monkeypatch.setattr("api.ask_with_tools", fake_ask)
+        return {"answer": "模拟回答", "task_id": "tid-arg"}
+    monkeypatch.setattr("api.run_agent", fake_run)
     response = client.post(
         "/agent/ask",
         json={"question":"fkall"}
     )
     assert response.status_code == 200
-    assert response.json() == {"answer":"模拟回答"}
+    assert response.json() == {"answer":"模拟回答", "task_id": "tid-arg"}
     assert received["question"] == "fkall"

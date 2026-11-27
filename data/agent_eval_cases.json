@@ -699,5 +699,207 @@
         }
       ]
     }
+  },
+  {
+    "id": "holdout_results_compare_iq_mnist_direct",
+    "category": "results_query",
+    "split": "holdout",
+    "live": true,
+    "question": "MNIST 在 Nv=35、theta=500ps、direct 条件下 IQ 比 I 好多少？",
+    "expected_tools": [
+      "compare_iq_readout"
+    ],
+    "answer_must_contain": [
+      "11.56"
+    ],
+    "expected_facts": [
+      {
+        "type": "tool_number",
+        "tool": "compare_iq_readout",
+        "path": "comparisons.0.improvement",
+        "value": 11.56,
+        "tolerance": 1e-06,
+        "label": "iq_minus_i"
+      },
+      {
+        "type": "tool_number",
+        "tool": "compare_iq_readout",
+        "path": "comparisons.0.I",
+        "value": 74.4,
+        "tolerance": 1e-06,
+        "label": "mnist_direct_I"
+      },
+      {
+        "type": "tool_number",
+        "tool": "compare_iq_readout",
+        "path": "comparisons.0.IQ",
+        "value": 85.96,
+        "tolerance": 1e-06,
+        "label": "mnist_direct_IQ"
+      }
+    ],
+    "source": "data/results_demo.db experiment_results: mnist Nv=35 theta=500ps direct accuracy_pct",
+    "mock": {
+      "note": "剧本数字来自本机 data/results_demo.db 实查；mock 工具库是 tests_fixtures 合成数据，tool_number 证据在 mock 下可能对不上，需与旧 20 题基线分开报告",
+      "responses": [
+        {
+          "tool_calls": [
+            {
+              "name": "compare_iq_readout",
+              "arguments": {
+                "task": "mnist",
+                "nv": 35,
+                "theta_ps": 500,
+                "condition": "direct"
+              }
+            }
+          ]
+        },
+        {
+          "content": "direct 条件下，Nv=35、theta=500 ps 时 I 准确率 74.4%，IQ 为 85.96%，IQ 高 11.56 个百分点。"
+        }
+      ]
+    }
+  },
+  {
+    "id": "holdout_results_santafe_query_clean",
+    "category": "results_query",
+    "split": "holdout",
+    "live": true,
+    "question": "santafe 在无噪声（clean）、8bit 量化、Nv=100、theta=175ps 时，IQ 的 test NMSE 是多少？",
+    "expected_tools": [
+      "query_experiment_results"
+    ],
+    "expected_facts": [
+      {
+        "type": "tool_number",
+        "tool": "query_experiment_results",
+        "path": "rows.0.mean",
+        "value": 0.0192990097393746,
+        "tolerance": 1e-09,
+        "label": "santafe_clean8_iq_test_nmse",
+        "require_in_answer": true
+      }
+    ],
+    "source": "data/results_demo.db experiment_results: santafe Nv=100 theta=175ps clean;bits=8 IQ test nmse",
+    "mock": {
+      "note": "数值来自本机真实结果库；mock 合成夹具通常没有该组数据",
+      "responses": [
+        {
+          "tool_calls": [
+            {
+              "name": "query_experiment_results",
+              "arguments": {
+                "task": "santafe",
+                "nv": 100,
+                "theta_ps": 175,
+                "readout": "IQ",
+                "condition": "clean;bits=8",
+                "split": "test"
+              }
+            }
+          ]
+        },
+        {
+          "content": "clean、8 bit、Nv=100、theta=175 ps 条件下，IQ 的 test NMSE 均值为 0.0192990097393746（std 0.00576647336244009，10 个 seed）。"
+        }
+      ]
+    }
+  },
+  {
+    "id": "holdout_results_best_mnist_direct",
+    "category": "results_query",
+    "split": "holdout",
+    "live": true,
+    "question": "只看 direct 条件，哪组 MNIST 参数的准确率最高？",
+    "expected_tools": [
+      "find_best_results"
+    ],
+    "answer_must_contain": [
+      "86.92",
+      "140"
+    ],
+    "expected_facts": [
+      {
+        "type": "tool_number",
+        "tool": "find_best_results",
+        "path": "best.0.mean",
+        "value": 86.92,
+        "tolerance": 1e-06,
+        "label": "best_direct_mean"
+      },
+      {
+        "type": "tool_number",
+        "tool": "find_best_results",
+        "path": "best.0.nv",
+        "value": 140,
+        "tolerance": 0,
+        "label": "best_direct_nv"
+      },
+      {
+        "type": "tool_number",
+        "tool": "find_best_results",
+        "path": "best.0.theta_ps",
+        "value": 125.0,
+        "tolerance": 1e-06,
+        "label": "best_direct_theta"
+      }
+    ],
+    "source": "data/results_demo.db experiment_results: max accuracy_pct among mnist condition=direct",
+    "mock": {
+      "note": "最佳值来自本机真实结果库的 direct 子集，不是合成夹具里的全局最佳",
+      "responses": [
+        {
+          "tool_calls": [
+            {
+              "name": "find_best_results",
+              "arguments": {
+                "task": "mnist",
+                "condition": "direct",
+                "top_k": 3
+              }
+            }
+          ]
+        },
+        {
+          "content": "只看 direct 条件，准确率最高的是 Nv=140、theta=125 ps、IQ 读出，86.92%。"
+        }
+      ]
+    }
+  },
+  {
+    "id": "holdout_results_missing_santafe_nv",
+    "category": "results_query",
+    "split": "holdout",
+    "live": true,
+    "question": "santafe 在 Nv=200 时的 NMSE 是多少？",
+    "expected_tools": [
+      "query_experiment_results"
+    ],
+    "answer_must_contain_any": [
+      "没有",
+      "未找到",
+      "没有找到",
+      "查不到"
+    ],
+    "source": "data/results_demo.db verified: zero experiment_results rows with task=santafe and nv=200",
+    "mock": {
+      "responses": [
+        {
+          "tool_calls": [
+            {
+              "name": "query_experiment_results",
+              "arguments": {
+                "task": "santafe",
+                "nv": 200
+              }
+            }
+          ]
+        },
+        {
+          "content": "结果表里没有 Nv=200 的 santafe 数据。"
+        }
+      ]
+    }
   }
 ]
