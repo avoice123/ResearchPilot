@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "production": {
+    "prompt_version": "researchpilot-system-2.1",
+    "source": "tools.py:SYSTEM_PROMPT",
+    "applied_from_experiment": null
+  },
+  "versions": [
+    {
+      "version_id": "baseline_researchpilot-system-2.1_f2eb9133",
+      "id": "baseline_researchpilot-system-2.1",
+      "kind": "baseline",
+      "prompt_version": "researchpilot-system-2.1",
+      "prompt_sha256": "f2eb9133a926c8f889a81a5e5a366c4b621bc5dfee612086f6ff3b9f69d2502f",
+      "tools_sha256": "8cbe65748f28503fb8e4e834b0331b8f974973f88bc94d56c26f138d71963f62",
+      "path": "C:\\practice code\\ResearchPilot\\experiments\\versions\\baseline_researchpilot-system-2.1_f2eb9133.json",
+      "stored_at": "2026-12-01T17:27:54+08:00",
+      "experiment_id": "opt_20261201_172723"
+    },
+    {
+      "version_id": "candidate_quote_tool_numbers_v1_68fb2171",
+      "id": "candidate_quote_tool_numbers_v1",
+      "kind": "candidate",
+      "prompt_version": "candidate-quote-tool-numbers-v1",
+      "prompt_sha256": "68fb2171d7edbf5c2c31abfc7649eabe968f14025f5ce59955073a7451f406fd",
+      "tools_sha256": "7f3a9a80b3aa34b78afda11a5959af4cc6a74d5320496bc54d3415f82bbb685c",
+      "path": "C:\\practice code\\ResearchPilot\\experiments\\versions\\candidate_quote_tool_numbers_v1_68fb2171.json",
+      "stored_at": "2026-12-01T17:27:54+08:00",
+      "experiment_id": "opt_20261201_172723"
+    }
+  ],
+  "adoptions": []
+}

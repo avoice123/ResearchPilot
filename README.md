@@ -267,6 +267,29 @@ Agent 评测报告增加 `run_config`：记录 git 提交与工作区是否有�
 
 mock 对比只验证评测和版本对比流程，不代表 Qwen 的真实能力。真实模型评测或对比必须显式加上 `--mode live`。
 
+### 可控优化实验（借鉴 Harness² 的审核门闩，不是自进化 Agent）
+
+[optimize_experiment.py](optimize_experiment.py) 把一次 Prompt 或工具描述改动做成可对照的实验：先根据失败案例**人工编写**候选，再在固定测试集上分别跑原版本和候选，比较成功率、错误、延迟和可核实成本，并留下可回退的版本记录。它借鉴的是 Harness²「提出修改 → 验证 → 人工审核后采用」的思路，**不是**把完整 [Harness²](https://github.com/google-research/harness2) 搬进仓库，也不会让程序自动改生产代码、自动采用新配置，或改写评测标准答案。
+
+```powershell
+.\.venv\Scripts\python.exe optimize_experiment.py compare
+.\.venv\Scripts\python.exe optimize_experiment.py compare --baseline experiments/configs/baseline_researchpilot-system-2.1.json --candidate experiments/configs/candidate_quote_tool_numbers_v1.json
+```
+
+默认 `--mode mock`，不调用百炼、不消耗额度。第一版会拒绝 `--mode live`；真实 Qwen 对照需要另行明确授权。mock 对照里的成功率只反映同一套脚本化评测在两个配置下的流程结果，**不能写成 Qwen 准确率，也不能写成质量提升**。两边若使用同一批 mock 剧本，成功率通常相同，这是预期现象，不代表候选已经更好。
+
+调优集（tune）与留出集（holdout）必须分开报告。候选若依据失败案例，只针对调优集失败原因来写；holdout 只用于报告，不根据 holdout 差去改候选或改标准答案。当前示例候选 `candidate_quote_tool_numbers_v1` 依据的是 2026-11-27 live 基线中调优集的失败摘要（见 [experiments/failure_summaries/live_20261127_tune.md](experiments/failure_summaries/live_20261127_tune.md)）：照抄工具返回的原始数字，并在比较结果时写出差值。它没有针对留出集失败题来写。
+
+采用新配置是独立命令，必须提供审核人、对照报告路径和理由：
+
+```powershell
+.\.venv\Scripts\python.exe optimize_experiment.py adopt --candidate experiments/configs/candidate_quote_tool_numbers_v1.json --reviewer 你的名字 --report reports/optimize_experiment_mock_<时间>.md --rationale "审核意见"
+```
+
+第一版即使审核记录完整，也**不会**把候选写进 `tools.py` 的默认 `SYSTEM_PROMPT`（当前生产版本仍是 `researchpilot-system-2.1`）。`--apply-production` 同样会被拒绝，只会留下审核记录。版本快照在 `experiments/versions/`，可用于查看和作为后续对照的可回退记录，但不能绕过审核门闩去改生产提示词。
+
+2026-12-01 17:27（Asia/Shanghai）在本机用 mock 跑过一次 baseline（`researchpilot-system-2.1`）对 `candidate_quote_tool_numbers_v1` 的对照，报告见 [reports/optimize_experiment_mock_20261201_172754.md](reports/optimize_experiment_mock_20261201_172754.md)。全体均为 16/24（66.7%）：调优集 5/5，留出集 1/4，未分组 10/15。成本均为 unknown（未估算）。两边成功率相同是预期现象（同一套 mock 剧本），**不能写成质量提升，也不能写成 Qwen 准确率**。候选尚未采用，也未跑 live。当前生产 Prompt 仍是 `researchpilot-system-2.1`。
+
 ### 可选长期记忆（Mem0）
 
 Mem0 是 Agent 的长期记忆层：从对话里抽出值得记住的事实，存到本地，下次相关问题再取回来塞进上下文。它**不是**把提示词「记得更牢」的强度旋钮，也**不是**用户科研里的 Memory Capacity。`MEM0_SEARCH_TOP_K` / `MEM0_SEARCH_THRESHOLD` 只控制取回多少条旧记忆，不是它的定义。记忆层与 RAG 知识检索是两条路：RAG 查知识库原文，Mem0 存跨轮对话事实。
@@ -319,4 +342,4 @@ docker run --rm -p 8000:8000 --env-file .env -v ${PWD}/runtime:/app/runtime rese
 
 ## 当前范围
 
-这是一个面向本地科研场景的原型。知识索引使用 JSON 和内存相似度计算，适合小规模语料；项目尚未提供鉴权或面向公网的部署配置。Agent 的 mock 评测验证的是工程行为，不能当成 Qwen 准确率；真实模型表现以 2026-11-27 的 live 12 题为已验证基线（58.3%，不是高准确率）。答案检查目前仍以关键词和 expected_facts 规则判定任务是否成功；知识库引用的 validity / support 是单独统计的指标，不计入任务成功率。RAG 对照数字只来自 2026-11-27 这次实跑，且 Hybrid+Reranker 有部分题目降级，不把未验证的检索提升写成成果。可选 Mem0 长期记忆默认关闭；一次真实演示只验证了可以写入并取回，不把未验证的记忆提升写成成果。
+这是一个面向本地科研场景的原型。知识索引使用 JSON 和内存相似度计算，适合小规模语料；项目尚未提供鉴权或面向公网的部署配置。Agent 的 mock 评测验证的是工程行为，不能当成 Qwen 准确率；真实模型表现以 2026-11-27 的 live 12 题为已验证基线（58.3%，不是高准确率）。答案检查目前仍以关键词和 expected_facts 规则判定任务是否成功；知识库引用的 validity / support 是单独统计的指标，不计入任务成功率。RAG 对照数字只来自 2026-11-27 这次实跑，且 Hybrid+Reranker 有部分题目降级，不把未验证的检索提升写成成果。可选 Mem0 长期记忆默认关闭；一次真实演示只验证了可以写入并取回，不把未验证的记忆提升写成成果。可选的可控优化实验（`optimize_experiment.py`）只做人工候选与基线的对照和报告，默认 mock，第一版不跑 live，也不会自动把候选写成默认系统提示词；mock 对照不能写成质量提升。
