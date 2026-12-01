@@ -8,11 +8,16 @@ from agent_trace import (
     FINAL_ANSWER, MODEL_ERROR, MODEL_RESPONSE, TASK_END, TASK_START,
     TOOL_CALL, TOOL_RESULT, TraceLogger,
 )
+from agent_usage import aggregate_usages, extract_usage
 from config import get_settings
+from langfuse_obs import LangfuseObserver, get_observer, search_fields_for_langfuse
+from memory_obs import format_recalled_memories, get_memory_store
 from db import find_experiment_by_id, find_experiment_by_params
 from llm_service import get_client
-from rag import search_chunks, load_chunk_index
-from results import available_values, best_results, compare_iq, query_results
+from citations import extract_retrieved_hits
+from rag import format_knowledge_hits, load_chunk_index, search_by_method
+from rerank import apply_rerank, empty_search_metadata, get_last_rerank_call_stats
+from results import available_values, best_results, compare_iq, query_results, resolve_results_db_path
 
 logger = logging.getLogger(__name__)
 
@@ -38,17 +43,101 @@ class ToolArgumentError(ValueError):
     """模型给出的工具参数无法解析或缺少必填字段。"""
 
 
+_LAST_SEARCH_METADATA = None
+
+
+def last_search_metadata():
+    return dict(_LAST_SEARCH_METADATA) if _LAST_SEARCH_METADATA else None
+
+
 @lru_cache(maxsize=1)
 def get_chunk_index():
     """第一次检索时才读取知识索引（原来在 import tools 时就读 1.4MB JSON）。"""
     return load_chunk_index(get_settings().chunk_index_path)
 
 
-def search_research_knowledge(question: str, chunk_index=None, top_k=3):
+def search_research_knowledge(question: str, chunk_index=None, top_k=None, *,
+                              method=None, query_vector=None,
+                              candidate_k=None, rrf_k=None,
+                              rerank=None, rerank_fn=None, on_error=None,
+                              return_metadata=False):
+    """按配置选择 dense / bm25 / hybrid，默认 hybrid。调用签名保持兼容。
+
+    原接口为 search_research_knowledge(question, chunk_index=None, top_k=3)。
+    不传 top_k 时使用 RAG_TOP_K（默认仍为 3）。新增关键字参数不影响位置参数。
+    传入 query_vector 时不再生成 Embedding。
+
+    rerank 默认跟随 RAG_RERANK_ENABLED（默认关闭）。开启后先取 candidate_k 条检索
+    结果再重排序，失败时默认回退到未重排结果并写入 fallback_reason。
+    默认仍只返回 [(chunk, score, chunk_id), ...]；return_metadata=True 时返回
+    (hits, metadata)，供对照与测试使用，不改变 Agent 工具的返回形态。
+    """
+    settings = get_settings()
     if chunk_index is None:
         chunk_index = get_chunk_index()
-    result = search_chunks(question, chunk_index, top_k)
-    return result
+    if top_k is None:
+        top_k = settings.rag_top_k
+    if method is None:
+        method = settings.rag_search_method
+    if candidate_k is None:
+        candidate_k = settings.rag_candidate_k
+    if rrf_k is None:
+        rrf_k = settings.rag_rrf_k
+    if rerank is None:
+        rerank = settings.rag_rerank_enabled
+    if on_error is None:
+        on_error = settings.rag_rerank_on_error
+
+    retrieve_k = max(int(candidate_k), int(top_k)) if rerank else top_k
+    meta = empty_search_metadata(
+        method=method, rerank_enabled=bool(rerank), model=settings.rag_rerank_model,
+    )
+    started = time.perf_counter()
+    hits = search_by_method(
+        method, question, chunk_index, retrieve_k,
+        query_vector=query_vector, candidate_k=candidate_k, rrf_k=rrf_k,
+    )
+    meta["retrieve_ms"] = (time.perf_counter() - started) * 1000
+    meta["candidate_count"] = len(hits)
+
+    if rerank and hits:
+        rerank_started = time.perf_counter()
+        try:
+            hits, usage_tokens = apply_rerank(
+                question, hits, top_k, rerank_fn=rerank_fn,
+            )
+            stats = get_last_rerank_call_stats()
+            meta["rerank_applied"] = True
+            meta["usage_tokens"] = usage_tokens
+            meta["rerank_retries"] = int(stats.get("retries") or 0)
+            meta["rerank_attempts"] = int(stats.get("attempts") or 0)
+            meta["fallback_to"] = None
+        except Exception as exc:  # noqa: BLE001 - 可配置降级，避免 Agent 因重排失败而中断
+            stats = get_last_rerank_call_stats()
+            reason = f"{type(exc).__name__}: {exc}"
+            meta["fallback_reason"] = reason
+            meta["fallback_to"] = method
+            meta["rerank_retries"] = int(stats.get("retries") or 0)
+            meta["rerank_attempts"] = int(stats.get("attempts") or 0)
+            meta["rerank_ms"] = (time.perf_counter() - rerank_started) * 1000
+            meta["total_ms"] = (time.perf_counter() - started) * 1000
+            if on_error == "raise":
+                raise
+            logger.warning("Rerank failed, falling back to retrieved ranking: %s", reason)
+            hits = hits[:top_k]
+        meta["rerank_ms"] = (time.perf_counter() - rerank_started) * 1000
+    else:
+        hits = hits[:top_k]
+
+    meta["returned_count"] = len(hits)
+    meta["total_ms"] = (time.perf_counter() - started) * 1000
+    # 接口即使返回 usage tokens，也拿不到已结算账单金额。
+    meta["cost"] = "unknown"
+    global _LAST_SEARCH_METADATA
+    _LAST_SEARCH_METADATA = dict(meta)
+    if return_metadata:
+        return hits, meta
+    return hits
 
 
 tools = [
@@ -94,7 +183,7 @@ tools = [
         "type": "function",
         "function": {
             "name": "search_research_knowledge",
-            "description": "从科研知识库中检索资料。凡是概念定义、方法说明、参数如何选择、物理机制或原因解释类问题，都必须先调用本工具，不能直接凭自身知识回答",
+            "description": "从科研知识库中检索资料，返回带 chunk_id 和来源信息的知识块。凡是概念定义、方法说明、参数如何选择、物理机制或原因解释类问题，都必须先调用本工具，不能直接凭自身知识回答。回答时用 [chunk_id:<id>] 引用本次返回的块",
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -217,7 +306,13 @@ SYSTEM_PROMPT = """
    工具返回 error 且带 available 字段时，说明库里实际有哪些取值：
    最多再用其中的取值重试一次；如果用户指定的取值不在其中，就直接回答库里没有该组数据，
    并列出 available 里实际有的取值。
+
+10. 引用知识库资料时，每个主要结论用 [chunk_id:<本次检索返回的 id>] 标注来源。
+    只能引用本次 search_research_knowledge 返回的 chunk_id，不得编造未检索到的来源。
     """
+
+# 当前生产提示词的命名版本；内容变更时再升级。哈希在评测 run_config 中即时计算。
+SYSTEM_PROMPT_VERSION = "researchpilot-system-2.1"
 
 _REQUIRED_ARGS = {t["function"]["name"]: t["function"]["parameters"].get("required", []) for t in tools}
 
@@ -234,7 +329,9 @@ def _tool_find_by_params(kf, kinj):
 
 
 def _tool_search_knowledge(question):
-    return search_research_knowledge(question, top_k=3)
+    """检索结果带上来源元数据，供回答时按 chunk_id 引用。"""
+    hits = search_research_knowledge(question)
+    return format_knowledge_hits(hits, get_chunk_index())
 
 
 _DEFAULT_METRIC = {"mnist": "accuracy_pct", "santafe": "nmse"}
@@ -260,19 +357,26 @@ def _check_task(task):
 
 
 def make_result_tools(db_path: str | None = None) -> dict[str, Callable[..., Any]]:
-    """真实实验结果查询工具。db_path 通过闭包绑定（离线评测用假库），模型无法通过参数改写它。"""
+    """真实实验结果查询工具。db_path 通过闭包绑定（离线评测用假库），模型无法通过参数改写它。
+
+    未显式传入 db_path 时，在每次查询时调用 resolve_results_db_path()：默认读已有结果库
+    data/results_demo.db，而不是没有 experiment_results 数据的 experiments 目录库。
+    """
+
+    def _bound_db_path() -> str:
+        return db_path if db_path is not None else resolve_results_db_path()
 
     def _no_match(error, task, filters, nv=None, metric=None):
         """查询为空时附上库里实际存在的取值和一句提示，让模型下一轮能选对，而不是继续猜。"""
         return {"error": error, "filters": filters,
-                "available": available_values(task, nv=nv, metric=metric, db_path=db_path),
+                "available": available_values(task, nv=nv, metric=metric, db_path=_bound_db_path()),
                 "hint": _NO_MATCH_HINT}
 
     def query_experiment_results(task, nv=None, theta_ps=None, readout=None, condition=None, split=None):
         rows = query_results(task=_check_task(task), nv=int(nv) if nv is not None else None,
                              theta_ps=float(theta_ps) if theta_ps is not None else None,
                              readout=readout, condition=condition, split=split,
-                             limit=_TOOL_RESULT_LIMIT + 1, db_path=db_path)
+                             limit=_TOOL_RESULT_LIMIT + 1, db_path=_bound_db_path())
         if not rows:
             return _no_match("no matching results", task,
                              {"task": task, "nv": nv, "theta_ps": theta_ps, "readout": readout,
@@ -284,7 +388,7 @@ def make_result_tools(db_path: str | None = None) -> dict[str, Callable[..., Any
         task = _check_task(task)
         metric = _DEFAULT_METRIC[task]
         pairs = compare_iq(task, int(nv), float(theta_ps) if theta_ps is not None else None,
-                           condition=condition, metric=metric, split=split, db_path=db_path)
+                           condition=condition, metric=metric, split=split, db_path=_bound_db_path())
         if not pairs:
             return _no_match("no matching I/IQ result pair", task,
                              {"task": task, "nv": nv, "theta_ps": theta_ps, "condition": condition, "split": split},
@@ -297,7 +401,7 @@ def make_result_tools(db_path: str | None = None) -> dict[str, Callable[..., Any
         task = _check_task(task)
         top_k = max(1, min(int(top_k), 10))
         rows = best_results(task, _DEFAULT_METRIC[task], readout=readout, condition=condition,
-                            split=split, top_k=top_k, db_path=db_path)
+                            split=split, top_k=top_k, db_path=_bound_db_path())
         if not rows:
             return _no_match("no matching results", task,
                              {"task": task, "readout": readout, "condition": condition, "split": split},
@@ -370,6 +474,10 @@ def run_agent(
     trace_logger: TraceLogger | None = None,
     max_rounds: int | None = None,
     model: str | None = None,
+    system_prompt: str | None = None,
+    tool_schemas: list | None = None,
+    langfuse_observer: LangfuseObserver | None = None,
+    memory_store=None,
 ):
     """Agent Loop：模型 -> (工具调用 -> 工具结果)* -> 最终回答。
 
@@ -378,7 +486,12 @@ def run_agent(
       client          OpenAI 兼容客户端，测试/离线评测时传入 Mock
       tool_functions  工具名 -> 函数，测试时可替换为假的数据库/检索
       trace_logger    轨迹记录器，默认写入 TRACE_LOG_PATH
-    返回 {"answer", "trace", "rounds", "task_id", "status"}；
+      system_prompt   覆盖默认 SYSTEM_PROMPT（评测对比时传入候选版本）
+      tool_schemas    覆盖默认 tools 定义（评测对比时传入候选工具描述）
+      langfuse_observer 可选观测器；默认按配置构建，失败不影响主流程
+      memory_store    可选长期记忆层（Mem0）；默认按配置构建，失败不影响主流程
+    返回 {"answer", "trace", "rounds", "task_id", "status", "usage",
+          "system_prompt_version"}；
     模型请求失败抛 ModelRequestError，超过最大轮数抛 MaxRoundsExceededError（都带 task_id）。
     """
     settings = get_settings()
@@ -387,92 +500,157 @@ def run_agent(
     tracer = trace_logger or TraceLogger()
     max_rounds = max_rounds or settings.agent_max_rounds
     model = model or settings.llm_model
+    prompt_text = SYSTEM_PROMPT if system_prompt is None else system_prompt
+    schemas = tools if tool_schemas is None else tool_schemas
+    observer = langfuse_observer if langfuse_observer is not None else get_observer()
+    memory = memory_store if memory_store is not None else get_memory_store()
 
     trace = []  # 精简版工具轨迹（兼容旧的评测代码：round/tool/arguments/result_preview）
-    messages = [{"role": "system", "content": SYSTEM_PROMPT}]
+    retrieved_knowledge = []  # 本次任务检索到的知识块（完整、未截断），供引用检查
+    seen_knowledge = set()
+    messages = [{"role": "system", "content": prompt_text}]
     if history:
         messages.extend(history)
     messages.append({"role": "user", "content": question})
+    recalled = memory.recall(question)
+    if recalled:
+        messages.insert(-1, {"role": "system", "content": format_recalled_memories(recalled)})
     tracer.log(TASK_START, arguments={"question": question, "history_turns": len(history or [])},
                status="started")
+    usage_rounds: list[dict | None] = []
 
-    for round_idx in range(max_rounds):
-        started = time.perf_counter()
-        try:
-            response = client.chat.completions.create(
-                model=model,
-                messages=messages,
-                tools=tools,
-            )
-            assistant_message = response.choices[0].message
-        except Exception as exc:
-            duration = (time.perf_counter() - started) * 1000
-            logger.exception("LLM request failed (task_id=%s)", tracer.task_id)
-            tracer.log(MODEL_ERROR, round_idx=round_idx, status="error", duration_ms=duration,
-                       error=f"{type(exc).__name__}: {exc}")
-            tracer.log(TASK_END, round_idx=round_idx, status="failed", duration_ms=tracer.elapsed_ms(),
-                       error="model_request_error", rounds=round_idx + 1)
-            raise ModelRequestError(f"LLM request failed: {type(exc).__name__}", tracer.task_id) from exc
+    def _result(answer, status, rounds):
+        return {
+            "answer": answer,
+            "trace": trace,
+            "rounds": rounds,
+            "task_id": tracer.task_id,
+            "status": status,
+            "usage": aggregate_usages(usage_rounds),
+            "system_prompt_version": SYSTEM_PROMPT_VERSION if system_prompt is None else None,
+            "retrieved_knowledge": retrieved_knowledge,
+        }
 
-        tool_calls = getattr(assistant_message, "tool_calls", None) or []
-        tracer.log(MODEL_RESPONSE, round_idx=round_idx, status="ok",
-                   duration_ms=(time.perf_counter() - started) * 1000,
-                   result_summary=getattr(assistant_message, "content", None),
-                   tool_calls=[tc.function.name for tc in tool_calls])
-        messages.append(assistant_message)
+    def _end_task(obs, *, status, duration_ms, error=None, answer=None, rounds=None, tool_calls=None):
+        extra = {"rounds": rounds, "tool_calls": tool_calls}
+        extra = {k: v for k, v in extra.items() if v is not None}
+        tracer.log(TASK_END, status=status, duration_ms=duration_ms, error=error, **extra,
+                   usage=aggregate_usages(usage_rounds))
+        observer.update_observation(
+            obs, task_id=tracer.task_id, status=status, duration_ms=duration_ms,
+            error=error, usage=aggregate_usages(usage_rounds), output=answer,
+        )
+        observer.flush()
 
-        if tool_calls:
-            for tool_call in tool_calls:
-                tool_name = tool_call.function.name
-                raw_arguments = tool_call.function.arguments
-                logger.info("Agent selected tool: %s (task_id=%s)", tool_name, tracer.task_id)
-                tool_started = time.perf_counter()
+    with observer.task_observation(
+        tracer.task_id, question=question, history_turns=len(history or []),
+    ) as task_obs:
+        for round_idx in range(max_rounds):
+            started = time.perf_counter()
+            with observer.model_observation(tracer.task_id, round_idx=round_idx, model=model) as model_obs:
                 try:
-                    arguments = parse_tool_arguments(tool_name, raw_arguments)
-                except ToolArgumentError as exc:
-                    arguments = raw_arguments
-                    tracer.log(TOOL_CALL, round_idx=round_idx, tool_name=tool_name, arguments=raw_arguments,
-                               tool_call_id=tool_call.id)
-                    tool_result = json.dumps({"error": f"invalid arguments: {exc}"}, ensure_ascii=False)
-                    status, error = "invalid_arguments", str(exc)
-                else:
-                    tracer.log(TOOL_CALL, round_idx=round_idx, tool_name=tool_name, arguments=arguments,
-                               tool_call_id=tool_call.id)
-                    tool_result, status, error = execute_tool(tool_name, arguments, tool_functions)
-                duration = (time.perf_counter() - tool_started) * 1000
-                tracer.log(TOOL_RESULT, round_idx=round_idx, tool_name=tool_name, status=status,
-                           duration_ms=duration, result_summary=tool_result, error=error,
-                           tool_call_id=tool_call.id)
+                    response = client.chat.completions.create(
+                        model=model,
+                        messages=messages,
+                        tools=schemas,
+                    )
+                    assistant_message = response.choices[0].message
+                except Exception as exc:
+                    duration = (time.perf_counter() - started) * 1000
+                    usage_rounds.append(None)
+                    logger.exception("LLM request failed (task_id=%s)", tracer.task_id)
+                    tracer.log(MODEL_ERROR, round_idx=round_idx, status="error", duration_ms=duration,
+                               error=f"{type(exc).__name__}: {exc}")
+                    observer.update_observation(
+                        model_obs, task_id=tracer.task_id, status="error", duration_ms=duration,
+                        error=f"{type(exc).__name__}: {exc}",
+                    )
+                    _end_task(task_obs, status="failed", duration_ms=tracer.elapsed_ms(),
+                              error="model_request_error", rounds=round_idx + 1)
+                    raise ModelRequestError(f"LLM request failed: {type(exc).__name__}", tracer.task_id) from exc
 
-                trace.append({
-                    "round": round_idx,
-                    "tool": tool_name,
-                    "arguments": arguments,
-                    "status": status,
-                    "duration_ms": round(duration, 2),
-                    "result_preview": tool_result[:200],
-                })
-                messages.append(
-                    {
-                        "role": "tool",
-                        "content": tool_result,
-                        "tool_call_id": tool_call.id,
+                usage = extract_usage(response)
+                usage_rounds.append(usage)
+                duration = (time.perf_counter() - started) * 1000
+                tool_calls = getattr(assistant_message, "tool_calls", None) or []
+                tracer.log(MODEL_RESPONSE, round_idx=round_idx, status="ok",
+                           duration_ms=duration,
+                           result_summary=getattr(assistant_message, "content", None),
+                           tool_calls=[tc.function.name for tc in tool_calls],
+                           usage=usage)
+                observer.update_observation(
+                    model_obs, task_id=tracer.task_id, status="ok", duration_ms=duration,
+                    usage=usage, output=getattr(assistant_message, "content", None),
+                    extra_metadata={"tool_calls": [tc.function.name for tc in tool_calls]},
+                )
+            messages.append(assistant_message)
+
+            if tool_calls:
+                for tool_call in tool_calls:
+                    tool_name = tool_call.function.name
+                    raw_arguments = tool_call.function.arguments
+                    logger.info("Agent selected tool: %s (task_id=%s)", tool_name, tracer.task_id)
+                    tool_started = time.perf_counter()
+                    with observer.tool_observation(
+                        tracer.task_id, round_idx=round_idx, tool_name=tool_name,
+                    ) as tool_obs:
+                        try:
+                            arguments = parse_tool_arguments(tool_name, raw_arguments)
+                        except ToolArgumentError as exc:
+                            arguments = raw_arguments
+                            tracer.log(TOOL_CALL, round_idx=round_idx, tool_name=tool_name, arguments=raw_arguments,
+                                       tool_call_id=tool_call.id)
+                            tool_result = json.dumps({"error": f"invalid arguments: {exc}"}, ensure_ascii=False)
+                            status, error = "invalid_arguments", str(exc)
+                        else:
+                            tracer.log(TOOL_CALL, round_idx=round_idx, tool_name=tool_name, arguments=arguments,
+                                       tool_call_id=tool_call.id)
+                            tool_result, status, error = execute_tool(tool_name, arguments, tool_functions)
+                        duration = (time.perf_counter() - tool_started) * 1000
+                        tracer.log(TOOL_RESULT, round_idx=round_idx, tool_name=tool_name, status=status,
+                                   duration_ms=duration, result_summary=tool_result, error=error,
+                                   tool_call_id=tool_call.id)
+                        extra_meta = None
+                        if tool_name == "search_research_knowledge":
+                            extra_meta = search_fields_for_langfuse(last_search_metadata()) or None
+                        observer.update_observation(
+                            tool_obs, task_id=tracer.task_id, status=status, duration_ms=duration,
+                            error=error, arguments=arguments, output=tool_result,
+                            extra_metadata=extra_meta,
+                        )
+
+                    if tool_name == "search_research_knowledge" and status == "ok":
+                        for hit in extract_retrieved_hits(tool_result):
+                            marker = (hit.get("chunk_id"), hit.get("chunk_key"), hit.get("text"))
+                            if marker in seen_knowledge:
+                                continue
+                            seen_knowledge.add(marker)
+                            retrieved_knowledge.append(hit)
+
+                    trace.append({
+                        "round": round_idx,
+                        "tool": tool_name,
+                        "arguments": arguments,
+                        "status": status,
+                        "duration_ms": round(duration, 2),
+                        "result_preview": tool_result[:200],
                     })
-        else:
-            answer = assistant_message.content
-            tracer.log(FINAL_ANSWER, round_idx=round_idx, status="ok", result_summary=answer)
-            tracer.log(TASK_END, round_idx=round_idx, status="completed", duration_ms=tracer.elapsed_ms(),
-                       rounds=round_idx + 1, tool_calls=len(trace))
-            return {
-                "answer": answer,
-                "trace": trace,
-                "rounds": round_idx + 1,
-                "task_id": tracer.task_id,
-                "status": "completed",
-            }
-    tracer.log(TASK_END, round_idx=max_rounds - 1, status="failed", duration_ms=tracer.elapsed_ms(),
-               error="max_rounds_exceeded", rounds=max_rounds, tool_calls=len(trace))
-    raise MaxRoundsExceededError("Agent exceeded maximum rounds", tracer.task_id)
+                    messages.append(
+                        {
+                            "role": "tool",
+                            "content": tool_result,
+                            "tool_call_id": tool_call.id,
+                        })
+            else:
+                answer = assistant_message.content
+                tracer.log(FINAL_ANSWER, round_idx=round_idx, status="ok", result_summary=answer)
+                _end_task(task_obs, status="completed", duration_ms=tracer.elapsed_ms(),
+                          answer=answer, rounds=round_idx + 1, tool_calls=len(trace))
+                memory.remember(question, answer)
+                return _result(answer, "completed", round_idx + 1)
+        _end_task(task_obs, status="failed", duration_ms=tracer.elapsed_ms(),
+                  error="max_rounds_exceeded", rounds=max_rounds, tool_calls=len(trace))
+        raise MaxRoundsExceededError("Agent exceeded maximum rounds", tracer.task_id)
 
 
 def ask_with_tools(question):

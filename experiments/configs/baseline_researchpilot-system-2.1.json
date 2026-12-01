@@ -1,0 +1,15 @@
+{
+  "id": "baseline_researchpilot-system-2.1",
+  "kind": "baseline",
+  "prompt_version": "researchpilot-system-2.1",
+  "use_production": true,
+  "authored_by": "repository default",
+  "rationale": "当前生产系统提示词 researchpilot-system-2.1，作为对照基线。配置只引用 tools.py 中的 SYSTEM_PROMPT，不在实验里改写它。",
+  "target_splits": [
+    "tune"
+  ],
+  "do_not_target_splits": [
+    "holdout"
+  ],
+  "notes": "第一版对照不得把该基线自动替换为候选。"
+}

@@ -1,0 +1,54 @@
+{
+  "question": "Ridge Regression 的正则化参数 lambda 如何选择？",
+  "used_real_embedding": false,
+  "used_real_rerank": true,
+  "rerank_model": "qwen3-rerank",
+  "top_k": 5,
+  "candidate_k": 20,
+  "hybrid_ids": [
+    22,
+    2,
+    23,
+    21,
+    8
+  ],
+  "reranked_ids": [
+    22,
+    23,
+    24,
+    2,
+    5
+  ],
+  "order_changed": true,
+  "hybrid_meta": {
+    "method": "hybrid",
+    "rerank_enabled": false,
+    "rerank_applied": false,
+    "rerank_model": "qwen3-rerank",
+    "candidate_count": 5,
+    "returned_count": 5,
+    "retrieve_ms": 8.545000047888607,
+    "rerank_ms": 0.0,
+    "total_ms": 8.546400000341237,
+    "usage_tokens": null,
+    "cost": "unknown",
+    "fallback_reason": null
+  },
+  "rerank_meta": {
+    "method": "hybrid",
+    "rerank_enabled": true,
+    "rerank_applied": true,
+    "rerank_model": "qwen3-rerank",
+    "candidate_count": 20,
+    "returned_count": 5,
+    "retrieve_ms": 5.240799975581467,
+    "rerank_ms": 8992.257600009907,
+    "total_ms": 8997.502999962308,
+    "usage_tokens": 2233,
+    "cost": "unknown",
+    "fallback_reason": null
+  },
+  "cost": "unknown",
+  "fallback_reason": null,
+  "note": "这是一次真实 API 演示，只报告重排前后的顺序、耗时和是否降级，不能写成检索质量提升。"
+}

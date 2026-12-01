@@ -1,0 +1,34 @@
+{
+  "label": "live",
+  "success": true,
+  "sdk_available": true,
+  "mem0_enabled_default": false,
+  "llm_model": "qwen-plus",
+  "embedding_model": "text-embedding-v4",
+  "embedding_dims": 1024,
+  "openai_base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+  "store_path": "data/mem0/live_demo/20261127_211926",
+  "user_id": "researchpilot-live-demo",
+  "infer": true,
+  "fact": "用户希望演示报告的默认对比参数使用 Nv=50，这是偏好而不是一组实验结果。",
+  "query": "演示报告默认用多大的 Nv？",
+  "add_ms": 9818.395000009332,
+  "search_ms": 947.2081999992952,
+  "add_result": {
+    "results": [
+      {
+        "event": "ADD",
+        "id": "6c68189a-0d21-4448-8edc-bd0176578371",
+        "memory": "User prefers to use Nv=50 as the default contrast parameter in demonstration reports"
+      }
+    ]
+  },
+  "recalled": [
+    "User prefers to use Nv=50 as the default contrast parameter in demonstration reports"
+  ],
+  "error_type": null,
+  "error": null,
+  "cost": "unknown",
+  "mem0_telemetry": "false",
+  "mem0_telemetry_note": "Adapter sets MEM0_TELEMETRY=false before import mem0 when unset. This field was snapshotted too early in the first report write and has been corrected."
+}

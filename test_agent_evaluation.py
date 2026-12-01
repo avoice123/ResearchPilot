@@ -109,7 +109,20 @@ def test_mock_evaluation_end_to_end(tmp_path):
                     "results_missing_params"]:
         assert by_id[case_id]["success"], (case_id, by_id[case_id]["failure_reasons"])
         assert by_id[case_id]["tool_statuses"] == ["ok"]
-    assert metrics["task_success_rate"] == pytest.approx(15 / 20)
+    # 旧 20 题基线必须保持 15/20；新增 holdout 另行统计，不能混进旧基线
+    legacy_ids = [
+        "single_tool_by_id", "single_tool_by_params", "knowledge_lookup", "multi_tool_ordered",
+        "wrong_tool_order", "no_tool_greeting", "nonexistent_experiment", "bad_arguments_then_retry",
+        "bad_argument_type", "tool_exception", "unanswerable", "unnecessary_extra_call",
+        "multi_turn_followup", "wrong_final_answer", "model_request_failure", "max_rounds_loop",
+        "results_compare_iq_mnist", "results_santafe_query", "results_best_mnist", "results_missing_params",
+    ]
+    legacy = [r for r in records if r["id"] in legacy_ids]
+    assert len(legacy) == 20
+    assert sum(r["success"] for r in legacy) == 15
+    assert sum(r["success"] for r in legacy) / 20 == pytest.approx(15 / 20)
+    holdout = [r for r in records if r["id"].startswith("holdout_")]
+    assert holdout and all(r["split"] == "holdout" for r in holdout)
     # 每个任务都写入了 trace 文件，且 task_id 唯一
     task_ids = [json.loads(l)["task_id"] for l in (tmp_path / "trace.jsonl").read_text(encoding="utf-8").splitlines()]
     assert len(set(task_ids)) == len(cases)

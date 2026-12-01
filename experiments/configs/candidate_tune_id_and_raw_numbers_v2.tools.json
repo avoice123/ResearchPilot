@@ -1,0 +1,208 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "find_experiment_by_id",
+      "description": "根据实验ID查询一个实验的数据。用户所说的「实验1」即 experiment_id=1，「实验N」即 experiment_id=N，应直接调用，不要再向用户追问 ID。返回 kf、kinj、acc_i、acc_iq、acc_p 等字段。acc_* 是小数形式的准确率（例如 0.9084），回答时应按返回值原样引用，不要自行改成百分比。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "experiment_id": {
+            "type": "integer",
+            "description": "实验的ID"
+          }
+        },
+        "required": [
+          "experiment_id"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "find_experiment_by_params",
+      "description": "根据 KF 和 KINJ 查询实验数据。返回 kf、kinj、acc_i、acc_iq、acc_p 等字段。acc_* 是小数形式的准确率（例如 0.9084），回答三种 readout 准确率时按返回值原样列出，不要自行改成百分比。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "kf": {
+            "type": "number",
+            "description": "实验参数 KF"
+          },
+          "kinj": {
+            "type": "number",
+            "description": "实验参数 KINJ"
+          }
+        },
+        "required": [
+          "kf",
+          "kinj"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "search_research_knowledge",
+      "description": "从科研知识库中检索资料，返回带 chunk_id 和来源信息的知识块。凡是概念定义、方法说明、参数如何选择、物理机制或原因解释类问题，都必须先调用本工具，不能直接凭自身知识回答。回答时用 [chunk_id:<id>] 引用本次返回的块",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string",
+            "description": "需要检索的科研问题"
+          }
+        },
+        "required": [
+          "question"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "query_experiment_results",
+      "description": "查询已导入的真实实验结果表（MNIST 准确率、Santa Fe NMSE），可按任务、Nv、theta、读出方式、条件、数据划分筛选。问到某组参数的具体数值时使用。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "task": {
+            "type": "string",
+            "enum": [
+              "mnist",
+              "santafe"
+            ],
+            "description": "任务：mnist（分类准确率 %，越高越好）或 santafe（时间序列预测 NMSE，越低越好）"
+          },
+          "nv": {
+            "type": "integer",
+            "description": "虚拟节点数 Nv"
+          },
+          "theta_ps": {
+            "type": "number",
+            "description": "节点间隔 theta，单位 ps"
+          },
+          "readout": {
+            "type": "string",
+            "enum": [
+              "I",
+              "IQ"
+            ],
+            "description": "读出方式：I（光强）或 IQ"
+          },
+          "condition": {
+            "type": "string",
+            "description": "实验条件，可只写一部分，多个部分用分号连接。MNIST: masked / direct；Santa Fe: clean 或 SNR20dB，量化位数写 bits=8、bits=Inf，例如 SNR20dB;bits=8"
+          },
+          "split": {
+            "type": "string",
+            "enum": [
+              "val",
+              "test"
+            ],
+            "description": "Santa Fe 的验证集 val 或测试集 test"
+          }
+        },
+        "required": [
+          "task"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "compare_iq_readout",
+      "description": "比较同一组 Nv、theta 和条件下 IQ 读出与 I 读出的差异，已按指标方向计算 IQ 的改善量（MNIST 为准确率百分点，Santa Fe 为 NMSE 降低量）。问“IQ 比 I 好多少”时使用。只有 task 和 nv 必填：用户没说 theta、条件或数据划分时不要填也不要猜，工具会返回该 Nv 下所有能配对的 I/IQ 结果（每条都带 theta_ps、condition、split）。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "task": {
+            "type": "string",
+            "enum": [
+              "mnist",
+              "santafe"
+            ],
+            "description": "任务：mnist（分类准确率 %，越高越好）或 santafe（时间序列预测 NMSE，越低越好）"
+          },
+          "nv": {
+            "type": "integer",
+            "description": "虚拟节点数 Nv"
+          },
+          "theta_ps": {
+            "type": "number",
+            "description": "节点间隔 theta，单位 ps；用户没给就不填"
+          },
+          "condition": {
+            "type": "string",
+            "description": "实验条件，可只写一部分，多个部分用分号连接。MNIST: masked / direct；Santa Fe: clean 或 SNR20dB，量化位数写 bits=8、bits=Inf，例如 SNR20dB;bits=8"
+          },
+          "split": {
+            "type": "string",
+            "enum": [
+              "val",
+              "test"
+            ],
+            "description": "Santa Fe 的验证集 val 或测试集 test"
+          }
+        },
+        "required": [
+          "task",
+          "nv"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "find_best_results",
+      "description": "按指标方向找出最好的实验参数组合（MNIST 准确率最高，Santa Fe NMSE 最低）。问“哪组参数最好”时使用。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "task": {
+            "type": "string",
+            "enum": [
+              "mnist",
+              "santafe"
+            ],
+            "description": "任务：mnist（分类准确率 %，越高越好）或 santafe（时间序列预测 NMSE，越低越好）"
+          },
+          "readout": {
+            "type": "string",
+            "enum": [
+              "I",
+              "IQ"
+            ],
+            "description": "只看某种读出方式"
+          },
+          "condition": {
+            "type": "string",
+            "description": "实验条件，可只写一部分，多个部分用分号连接。MNIST: masked / direct；Santa Fe: clean 或 SNR20dB，量化位数写 bits=8、bits=Inf，例如 SNR20dB;bits=8"
+          },
+          "split": {
+            "type": "string",
+            "enum": [
+              "val",
+              "test"
+            ],
+            "description": "Santa Fe 的验证集 val 或测试集 test"
+          },
+          "top_k": {
+            "type": "integer",
+            "description": "返回前几名，默认 3",
+            "minimum": 1,
+            "maximum": 10
+          }
+        },
+        "required": [
+          "task"
+        ]
+      }
+    }
+  }
+]

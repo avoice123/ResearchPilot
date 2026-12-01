@@ -13,7 +13,7 @@ from db import find_all_experiments, find_experiment_by_id, insert_experiment, f
 from importer import read_result, read_state,merge_experiment
 from models import Experiment
 from llm_service import analyze_experiment_with_llm, ask_about_experiment
-from tools import ask_with_tools
+from tools import run_agent
 from csv_importer import UnsupportedCSVError, import_results_csv
 from results import METRIC_HIGHER_IS_BETTER, best_results, compare_iq, query_results
 
@@ -217,15 +217,16 @@ class AskLLMRequest(_QuestionModel):
     question:str=Field(min_length=1, max_length=2000)
 class AskLLMResponse(BaseModel):
     answer:str=Field(min_length=1)
+    task_id: str | None = None
 @app.post("/agent/ask",response_model=AskLLMResponse)
 def agent_ask(quest:AskLLMRequest):
     try:
-        result_llm=ask_with_tools(quest.question)
+        result_llm=run_agent(quest.question)
     except Exception as exc:
         # task_id 可用于在 trace 文件中定位这次失败：python agent_trace.py <task_id>
         logger.error("Agent request failed: %s (task_id=%s)", type(exc).__name__, getattr(exc, "task_id", None))
         raise HTTPException(status_code=502, detail="Agent service failed")
-    return {"answer":result_llm}
+    return {"answer": result_llm["answer"], "task_id": result_llm.get("task_id")}
 
 
 # ============================ 真实实验结果（CSV 长表） ============================

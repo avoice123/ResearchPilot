@@ -1,0 +1,20 @@
+{
+  "id": "candidate_quote_tool_numbers_v1",
+  "kind": "candidate",
+  "prompt_version": "candidate-quote-tool-numbers-v1",
+  "prompt_file": "experiments/configs/candidate_quote_tool_numbers_v1.prompt.txt",
+  "authored_by": "human",
+  "source_failure_summary": "experiments/failure_summaries/live_20261127_tune.md",
+  "target_splits": [
+    "tune"
+  ],
+  "do_not_target_splits": [
+    "holdout"
+  ],
+  "rationale": "根据 2026-11-27 live 基线中调优集失败案例人工编写，不是模型自动改写的生产代码。single_tool_by_params：工具选对了，但回答把工具里的小数准确率改成了百分数，因而没有出现 0.9 / 0.89 / 0.88。multi_tool_ordered：工具顺序正确，也提到了资料不足，但没有写出 I 与 IQ 的数值差 0.01。候选在原 2.1 提示词上增加两条规则：照抄工具返回的原始数字形式；比较结果时同时写出两个数值及其差值，资料不足时仍须逐字写「当前资料不足以确定原因」。同时补充 find_experiment_by_id / find_experiment_by_params 的工具描述，标明 acc_* 是小数形式。未针对 holdout_results_santafe_query_clean 或其他留出集失败改写。本候选只供对照，不得根据 mock 结果宣传质量提升，也尚未采用。",
+  "tool_description_overrides": {
+    "find_experiment_by_id": "根据实验ID查询一个实验的数据。返回 kf、kinj、acc_i、acc_iq、acc_p 等字段。acc_* 是小数形式的准确率（例如 0.90），回答时应按返回值原样引用，不要自行改成百分比。",
+    "find_experiment_by_params": "根据 KF 和 KINJ 查询实验数据。返回 kf、kinj、acc_i、acc_iq、acc_p 等字段。acc_* 是小数形式的准确率（例如 0.90），回答三种 readout 准确率时按返回值原样列出，不要自行改成百分比。"
+  },
+  "notes": "人工审定文本。第一版即使对照完成也不会自动成为默认 SYSTEM_PROMPT。"
+}

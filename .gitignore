@@ -14,3 +14,7 @@ research_pilot.db
 logs/
 # Streamlit 界面上传的 CSV
 data/uploads/
+# Docker / Compose 运行时数据（API 库与 Trace）
+runtime/
+# 可选 Mem0 本地记忆库（可能含用户对话事实，不要提交）
+data/mem0/

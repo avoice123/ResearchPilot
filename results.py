@@ -12,10 +12,56 @@
 唯一约束 (task, nv, theta_ps, condition, readout, split, metric)：同一个测量值只保存一次，
 重复导入同一个文件（或另一个文件里的同一组数据）会被跳过，而不是产生重复行。
 """
+import os
 import sqlite3
 from datetime import datetime
+from pathlib import Path
 
 from db import get_connection
+
+# 结果查询默认库：与 experiments 目录库（DB_PATH / research_pilot.db）分开，避免串库。
+DEFAULT_RESULTS_DB = "data/results_demo.db"
+
+
+def experiment_results_row_count(db_path: str) -> int | None:
+    """只读探测：文件不存在或没有 experiment_results 表时返回 None。不建文件、不建表。"""
+    path = Path(db_path)
+    if not path.is_file():
+        return None
+    try:
+        uri = f"file:{path.as_posix()}?mode=ro"
+        with sqlite3.connect(uri, uri=True) as conn:
+            has = conn.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='experiment_results'"
+            ).fetchone()
+            if not has:
+                return None
+            return int(conn.execute("SELECT COUNT(*) FROM experiment_results").fetchone()[0])
+    except sqlite3.Error:
+        return None
+
+
+def resolve_results_db_path() -> str:
+    """给实验结果查询工具选库，不改变 experiments 所用的 DB_PATH。
+
+    优先级：
+    1. 显式 RESULTS_DB_PATH
+    2. 若测试或用户显式设置了 DB_PATH，沿用该路径（保持测试隔离，不跳到演示库）
+    3. 未设置 DB_PATH 时，若 data/results_demo.db 已有结果行，则用它
+    4. 否则回退到 DB_PATH 的默认值
+    """
+    explicit = (os.getenv("RESULTS_DB_PATH") or "").strip()
+    if explicit:
+        return explicit
+    if os.getenv("DB_PATH") is not None:
+        from config import get_settings
+        return get_settings().db_path
+    rows = experiment_results_row_count(DEFAULT_RESULTS_DB)
+    if rows and rows > 0:
+        return DEFAULT_RESULTS_DB
+    from config import get_settings
+    return get_settings().db_path
+
 
 # 指标方向：True = 越大越好。“最佳”查询和 I/IQ 对比都依赖这张表。
 METRIC_HIGHER_IS_BETTER = {
