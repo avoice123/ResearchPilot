@@ -1405,7 +1405,7 @@
   ],
   "run_config": {
     "mode": "mock",
-    "cases_path": "C:\\practice code\\ResearchPilot\\data\\agent_eval_cases.json",
+    "cases_path": "data/agent_eval_cases.json",
     "cases_sha256": "9a0d87632d3eceff588452b51a6fcc92330fc82850d1cdc1154281846d38154a",
     "case_count": 24,
     "case_ids": [

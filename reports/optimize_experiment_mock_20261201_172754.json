@@ -8,7 +8,7 @@
   "adoption_status": "not_adopted",
   "disclaimer": "本次为 mock 对照，使用脚本化模型和假工具，衡量的是评测流程与 Agent Loop 在两个配置下的行为；其中的成功率不是 Qwen 准确率，也不能写成质量提升。调优集与留出集分开报告；不得根据 holdout 改候选或改标准答案。成本无法核实时记为 unknown，未估算。",
   "cases": {
-    "path": "C:\\practice code\\ResearchPilot\\data\\agent_eval_cases.json",
+    "path": "data/agent_eval_cases.json",
     "sha256": "9a0d87632d3eceff588452b51a6fcc92330fc82850d1cdc1154281846d38154a",
     "size": 23096
   },
@@ -26,7 +26,7 @@
       "prompt_version": "researchpilot-system-2.1",
       "prompt_sha256": "f2eb9133a926c8f889a81a5e5a366c4b621bc5dfee612086f6ff3b9f69d2502f",
       "tools_sha256": "8cbe65748f28503fb8e4e834b0331b8f974973f88bc94d56c26f138d71963f62",
-      "path": "C:\\practice code\\ResearchPilot\\experiments\\versions\\baseline_researchpilot-system-2.1_f2eb9133.json",
+      "path": "experiments/versions/baseline_researchpilot-system-2.1_f2eb9133.json",
       "stored_at": "2026-12-01T17:27:54+08:00",
       "experiment_id": "opt_20261201_172723"
     },
@@ -37,7 +37,7 @@
       "prompt_version": "candidate-quote-tool-numbers-v1",
       "prompt_sha256": "68fb2171d7edbf5c2c31abfc7649eabe968f14025f5ce59955073a7451f406fd",
       "tools_sha256": "7f3a9a80b3aa34b78afda11a5959af4cc6a74d5320496bc54d3415f82bbb685c",
-      "path": "C:\\practice code\\ResearchPilot\\experiments\\versions\\candidate_quote_tool_numbers_v1_68fb2171.json",
+      "path": "experiments/versions/candidate_quote_tool_numbers_v1_68fb2171.json",
       "stored_at": "2026-12-01T17:27:54+08:00",
       "experiment_id": "opt_20261201_172723"
     }
@@ -58,7 +58,7 @@
       "do_not_target_splits": [
         "holdout"
       ],
-      "path": "C:\\practice code\\ResearchPilot\\experiments\\configs\\baseline_researchpilot-system-2.1.json"
+      "path": "experiments/configs/baseline_researchpilot-system-2.1.json"
     },
     "metrics": {
       "total": 24,
@@ -143,7 +143,7 @@
     },
     "run_config": {
       "mode": "mock",
-      "cases_path": "C:\\practice code\\ResearchPilot\\data\\agent_eval_cases.json",
+      "cases_path": "data/agent_eval_cases.json",
       "cases_sha256": "9a0d87632d3eceff588452b51a6fcc92330fc82850d1cdc1154281846d38154a",
       "case_count": 24,
       "case_ids": [
@@ -219,8 +219,8 @@
       "experiment_config_id": "baseline_researchpilot-system-2.1",
       "experiment_kind": "baseline"
     },
-    "report_json": "C:\\practice code\\ResearchPilot\\reports\\agent_eval_mock_baseline_researchpilot-system-2.1_20261201_172740_013.json",
-    "report_md": "C:\\practice code\\ResearchPilot\\reports\\agent_eval_mock_baseline_researchpilot-system-2.1_20261201_172740_013.md"
+    "report_json": "reports/agent_eval_mock_baseline_researchpilot-system-2.1_20261201_172740_013.json",
+    "report_md": "reports/agent_eval_mock_baseline_researchpilot-system-2.1_20261201_172740_013.md"
   },
   "candidate": {
     "config": {
@@ -238,7 +238,7 @@
       "do_not_target_splits": [
         "holdout"
       ],
-      "path": "C:\\practice code\\ResearchPilot\\experiments\\configs\\candidate_quote_tool_numbers_v1.json"
+      "path": "experiments/configs/candidate_quote_tool_numbers_v1.json"
     },
     "metrics": {
       "total": 24,
@@ -323,7 +323,7 @@
     },
     "run_config": {
       "mode": "mock",
-      "cases_path": "C:\\practice code\\ResearchPilot\\data\\agent_eval_cases.json",
+      "cases_path": "data/agent_eval_cases.json",
       "cases_sha256": "9a0d87632d3eceff588452b51a6fcc92330fc82850d1cdc1154281846d38154a",
       "case_count": 24,
       "case_ids": [
@@ -399,8 +399,8 @@
       "experiment_config_id": "candidate_quote_tool_numbers_v1",
       "experiment_kind": "candidate"
     },
-    "report_json": "C:\\practice code\\ResearchPilot\\reports\\agent_eval_mock_candidate_quote_tool_numbers_v1_20261201_172754_599.json",
-    "report_md": "C:\\practice code\\ResearchPilot\\reports\\agent_eval_mock_candidate_quote_tool_numbers_v1_20261201_172754_599.md"
+    "report_json": "reports/agent_eval_mock_candidate_quote_tool_numbers_v1_20261201_172754_599.json",
+    "report_md": "reports/agent_eval_mock_candidate_quote_tool_numbers_v1_20261201_172754_599.md"
   },
   "comparison": {
     "task_success_rate": {

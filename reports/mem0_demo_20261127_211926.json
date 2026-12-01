@@ -7,7 +7,7 @@
   "embedding_model": "text-embedding-v4",
   "embedding_dims": 1024,
   "openai_base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
-  "store_path": "data\\mem0\\live_demo\\20261127_211926",
+  "store_path": "data/mem0/live_demo/20261127_211926",
   "user_id": "researchpilot-live-demo",
   "infer": true,
   "fact": "用户希望演示报告的默认对比参数使用 Nv=50，这是偏好而不是一组实验结果。",

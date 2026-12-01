@@ -7,7 +7,7 @@ mock 模式使用脚本化模型和假工具，衡量的是 Agent Loop 与评测
 - git: `42bf3aefeb96ad075a073f7f83b6c5c2afc1f2a8` dirty=True
 - prompt_version: researchpilot-system-2.1  sha256=`f2eb9133a926c8f889a81a5e5a366c4b621bc5dfee612086f6ff3b9f69d2502f`
 - tools_sha256: `8cbe65748f28503fb8e4e834b0331b8f974973f88bc94d56c26f138d71963f62`
-- cases: C:\practice code\ResearchPilot\data\agent_eval_cases.json  sha256=`9a0d87632d3eceff588452b51a6fcc92330fc82850d1cdc1154281846d38154a`  count=24
+- cases: data\agent_eval_cases.json  sha256=`9a0d87632d3eceff588452b51a6fcc92330fc82850d1cdc1154281846d38154a`  count=24
 - model: qwen-plus  params={"agent_max_rounds": 5}
 - splits: tune=5  holdout=4  unspecified=15
 

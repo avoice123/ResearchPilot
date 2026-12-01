@@ -23,7 +23,7 @@ if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 - **只体验导入、查询和数值分析：** 不需要 API Key。模型客户端改为第一次真正调用模型时才创建。
 - **体验 Agent 和 AI 分析：** 将 `.env` 的 `DASHSCOPE_API_KEY` 替换为自己的阿里云百炼（DashScope）API Key，再重启服务。模型对话默认使用 `qwen-plus`，知识查询使用 `text-embedding-v4`，均需要网络访问。`.env` 已被 Git 忽略。
 - **其他配置：** 见 [.env.example](.env.example)，包括数据库路径、知识索引路径、Agent 最大轮数、Trace 日志路径、导入目录白名单、可选 Langfuse 与可选 Mem0 长期记忆等。
-- **知识检索策略：** Agent 的 `search_research_knowledge` 可通过环境变量 `RAG_SEARCH_METHOD` 在 `dense`、`bm25`、`hybrid` 之间切换，默认 `hybrid`（先 Dense + BM25，再用 RRF 融合）。这是把仓库里已有的混合检索接入 Agent 的工程默认，不是本阶段用 holdout 集测出的效果优势；本地现有 RAG 报告也尚未在同一缓存下对比 Dense 与 Hybrid。若要与更早的仅 Dense 行为一致，设置 `RAG_SEARCH_METHOD=dense`。可选参数：`RAG_TOP_K`（默认 3）、`RAG_CANDIDATE_K`（Hybrid 每路候选数，默认 20）、`RAG_RRF_K`（默认 60）。可选 Reranker 默认关闭：设置 `RAG_RERANK_ENABLED=true` 后，会在检索候选上调用百炼 `qwen3-rerank`（与现有 `DASHSCOPE_API_KEY` 共用额度；欠费时不要开启）。失败时默认回退到未重排的 Hybrid/检索结果，并记录原因；可用 `RAG_RERANK_ON_ERROR=raise` 改为直接报错。修改 `.env` 后需重启服务。知识检索工具现在会一并返回可溯源字段：`chunk_id`、内容哈希 `chunk_key`，以及索引里已有的来源文件、标题、章节、页码或字符偏移；现成的 `data/chunk_index.json` 只有块文本和序号，因此不会虚构文件名，只根据块内 Markdown 标题推断 `title`/`section`。Agent 回答中的引用用 `[chunk_id:<id>]` 标注。评测会单独统计 Citation Validity（引用是否出现在本次检索结果中）和 Citation Support（被引块是否按确定规则支撑论断：论断中的数字须出现在块内，且实词覆盖率至少 0.5），这两项不计入 Task Success Rate，也不调用模型。
+- **知识检索策略：** Agent 的 `search_research_knowledge` 可通过环境变量 `RAG_SEARCH_METHOD` 在 `dense`、`bm25`、`hybrid` 之间切换，默认 `hybrid`（先 Dense + BM25，再用 RRF 融合）。这是把仓库里已有的混合检索接入 Agent 的工程默认，不是 holdout 上已经证实的效果优势。2026-12-01 的 RAG 对照已在同一查询向量缓存下比较 dense / bm25 / hybrid / hybrid_rerank，详见下文「RAG 检索评测」。若要与更早的仅 Dense 行为一致，设置 `RAG_SEARCH_METHOD=dense`。可选参数：`RAG_TOP_K`（默认 3）、`RAG_CANDIDATE_K`（Hybrid 每路候选数，默认 20）、`RAG_RRF_K`（默认 60）。可选 Reranker **默认关闭**（`RAG_RERANK_ENABLED=false`）：设置 `RAG_RERANK_ENABLED=true` 后，会在检索候选上调用百炼 `qwen3-rerank`（与现有 `DASHSCOPE_API_KEY` 共用额度；欠费时不要开启）。失败时默认回退到未重排的 Hybrid/检索结果，并记录原因；可用 `RAG_RERANK_ON_ERROR=raise` 改为直接报错。瞬时失败会按 `RAG_RERANK_MAX_RETRIES`（默认 2）和 `RAG_RERANK_BACKOFF_SECONDS`（默认 0.5）重试，耗尽后仍按 `RAG_RERANK_ON_ERROR` 失败开放；这两项不会把默认开关打开。修改 `.env` 后需重启服务。知识检索工具现在会一并返回可溯源字段：`chunk_id`、内容哈希 `chunk_key`，以及索引里已有的来源文件、标题、章节、页码或字符偏移；现成的 `data/chunk_index.json` 只有块文本和序号，因此不会虚构文件名，只根据块内 Markdown 标题推断 `title`/`section`。Agent 回答中的引用用 `[chunk_id:<id>]` 标注。评测会单独统计 Citation Validity（引用是否出现在本次检索结果中）和 Citation Support（被引块是否按确定规则支撑论断：论断中的数字须出现在块内，且实词覆盖率至少 0.5），这两项不计入 Task Success Rate，也不调用模型。
 - **macOS / Linux：** 用 `python3.13 -m venv .venv` 创建环境，后续使用 `./.venv/bin/python`；用 `cp .env.example .env` 创建配置（仅在 `.env` 不存在时）。
 
 ## 演示：从 MAT 导入到 Agent 问答
@@ -171,11 +171,17 @@ $env:DB_PATH = "data\results_demo.db"
 ### Agent 评测（[evaluate_agent.py](evaluate_agent.py)）
 
 ```powershell
-.\.venv\Scripts\python.exe evaluate_agent.py              # 离线 mock，不需要 Key，不消耗额度
-.\.venv\Scripts\python.exe evaluate_agent.py --mode live  # 真实 Qwen，会消耗额度
+.\.venv\Scripts\python.exe evaluate_agent.py
+# 离线 mock，不需要 Key，不消耗额度
+
+.\.venv\Scripts\python.exe evaluate_agent.py --mode live
+# 真实 Qwen，必须显式 --mode live 才会花额度；默认只跑 tune+holdout，不跑 unspecified
+
+.\.venv\Scripts\python.exe evaluate_agent.py --mode live --splits holdout --label holdout_only
+# 可按分组过滤；--label 写入报告文件名
 ```
 
-数据集 [data/agent_eval_cases.json](data/agent_eval_cases.json) 在原有 20 条之外新增了显式 `split=holdout` 且 `live=true` 的结果查询题（数值来自本机 `data/results_demo.db`）。原 20 条的分组未改：5 道历史调优题记为 tune，其余 15 道仍为 unspecified，没有被改标成 holdout。原 20 条里的 4 道 `results_*` 仍使用 `tests_fixtures/` 合成 CSV 作为 mock 预期。报告旧基线时只看这 20 题（mock 应为 15/20、0.750），不要把 holdout 混进旧基线。`--mode live` 只跑 `live=true` 的题目（原有 8 道 + 新 holdout）。每次运行在 `reports/` 下生成 `agent_eval_<mode>_<时间>.json/.md`。
+数据集 [data/agent_eval_cases.json](data/agent_eval_cases.json) 现为 30 题。前 24 题在本次扩题时保持不变：原 20 条的分组未改（5 道历史调优题记为 tune，其余 15 道仍为 unspecified，没有被改标成 holdout）；另外已有显式 `split=holdout` 且 `live=true` 的结果查询题（数值来自本机 `data/results_demo.db`）。随后把 holdout 扩到 10 题，冻结记录见 [experiments/holdout_freeze.json](experiments/holdout_freeze.json)，冻结哈希 `171144f91f204ac97b03410529f7971e9e170f3c60b81f22e87911f6a7e842d2`。原 20 条里的 4 道 `results_*` 仍使用 `tests_fixtures/` 合成 CSV 作为 mock 预期。报告旧 20 题基线时只看这 20 题（mock 应为 15/20、0.750），不要把 holdout 混进旧基线。`--mode live` 仍只跑 `live=true` 的题目，并且**默认只跑 tune+holdout**（当前 15 题），不会自动跑 unspecified。每次运行在 `reports/` 下生成 `agent_eval_<mode>_<时间>.json/.md`。
 
 指标定义（E 为预期工具序列，A 为实际调用序列，m = 两者多重集交集大小）：
 
@@ -202,7 +208,18 @@ $env:DB_PATH = "data\results_demo.db"
 
 两道知识问答从未检索直接作答，变为先调用知识检索。该对照只衡量这组题的工具选择，不代表回答准确率或未见题表现。
 
-2026-11-27 17:11–17:13（Asia/Shanghai）在本机对 12 道 `live=true` 题跑过一次真实 Qwen（`--mode live`，报告 `reports/agent_eval_live_20261127_171350_678.md`）。结果：task_success_rate 58.3%（7/12）；调优集 3/5，留出集 3/4（n=4，样本很小，不能写成高准确率）；Tool Selection Precision 85.7%，Recall 100%，Exact Sequence Accuracy 83.3%，Tool Execution Success 100%。5 道失败是答错或多调了工具，不是接口中途挂掉。这是已验证的真实模型基线，不是很高的端到端准确率。
+2026-11-27 17:11–17:13（Asia/Shanghai）在本机对 12 道 `live=true` 题跑过一次真实 Qwen（`--mode live`）。结果：task_success_rate 58.3%（7/12）；调优集 3/5，留出集 3/4（n=4，样本很小，不能写成高准确率）；Tool Selection Precision 85.7%，Recall 100%，Exact Sequence Accuracy 83.3%，Tool Execution Success 100%。5 道失败是答错或多调了工具，不是接口中途挂掉。这是已验证的真实模型基线，不是很高的端到端准确率。该次报告已在整理 `reports/` 时去掉（每类只保留最新），数字以本节为准。
+
+2026-12-01（Asia/Shanghai）在生产 Prompt `researchpilot-system-2.1` 上做过一次 Agent live 对照：只跑 tune+holdout（15 题；holdout 10 题，与冻结哈希一致），基线与候选各 3 轮。候选 `candidate_tune_id_and_raw_numbers_v2` 是根据基线 tune 失败摘要人工编写的，主要补了 multi_tool 的工具顺序说明；没有改生产 `tools.py` 里的系统提示词，也没有改金标或 holdout。各轮报告与汇总见 [reports/agent_eval_live_compare_20261201.md](reports/agent_eval_live_compare_20261201.md)。
+
+| 2026-12-01 live（tune+holdout，各 3 轮） | 基线 2.1 均值（min–max） | 候选 v2 均值（min–max） | 差值 |
+| --- | ---: | ---: | ---: |
+| tune（n=5） | 60.0%（60.0–60.0%） | 73.3%（60.0–80.0%） | +13.3 个百分点 |
+| holdout（n=10） | 76.7%（70.0–80.0%） | 76.7%（70.0–80.0%） | 0 |
+| 全体 15 题 | 71.1%（66.7–73.3%） | 75.6%（73.3–80.0%） | +4.4 个百分点 |
+
+结论：**未观察到显著提升**（判定看 holdout：均值差值 0，没有超过 3 轮波动）。tune 从 60% 升到 73.3% 只说明对照集本身，**不能当推广证据**。候选未采用，生产 Prompt 仍是 `researchpilot-system-2.1`。六轮合计 token 用量约 498830，cost 为 unknown（未估算，不折算人民币）。该次跑次没有 TLS/鉴权失败。
+
 
 
 ### RAG 检索评测（[evaluate_rag.py](evaluate_rag.py)）
@@ -216,28 +233,32 @@ $env:DB_PATH = "data\results_demo.db"
 .\.venv\Scripts\python.exe evaluate_rag.py --rerank-demo        # 一次真实 qwen3-rerank 演示，不是质量结论
 ```
 
-测试集 [data/rag_eval_cases.json](data/rag_eval_cases.json) 用**证据片段**标注（原文短语），检索块包含该片段即视为相关。现为 20 题：`split=existing` 12 题是 2026-11-10 / 2026-11-21 已经用过的题目（只补了分组标签，题目和证据未改）；`split=holdout` 8 题是本阶段新增的独立留出题，不是把 Agent 旧 20 题或 live 12 题改标过来的。测试会检查每条证据都能在当前索引中找到。
+测试集 [data/rag_eval_cases.json](data/rag_eval_cases.json) 用**证据片段**标注（原文短语），检索块包含该片段即视为相关。现为 30 题：`split=existing` 12 题是 2026-11-10 / 2026-11-21 已经用过的题目（只补了分组标签，题目和证据未改）；`split=holdout` 8 题是此前新增的独立留出题，金标未改，不是把 Agent 旧题改标过来的；`split=dev` 10 题是 2026-12-01 在开发集新增的更难题，证据短语取自当前 `chunk_index`，**不是 holdout**。测试会检查每条证据都能在当前索引中找到。
 
-指标：Hit@K、Recall@K、FullCoverage@K、MRR@K，定义与原先相同。Hybrid 使用 RRF：`score(d) = Σ 1 / (60 + rank_r(d))`，融合 Dense 与 BM25 各自的前 20 名。Hybrid+Reranker 在 Hybrid 候选上调用百炼 `qwen3-rerank`；失败时按 `RAG_RERANK_ON_ERROR=fallback` 回退到未重排结果。默认配置里 Reranker 仍是关闭的。
+指标：Hit@K、Recall@K、FullCoverage@K、MRR@K，定义与原先相同。本套件**不算 nDCG**。Hybrid 使用 RRF：`score(d) = Σ 1 / (60 + rank_r(d))`，融合 Dense 与 BM25 各自的前 20 名。Hybrid+Reranker 在 Hybrid 候选上调用百炼 `qwen3-rerank`；瞬时失败会重试并退避，耗尽后按 `RAG_RERANK_ON_ERROR=fallback` 回退到未重排结果。默认配置里 Reranker 仍是关闭的（`RAG_RERANK_ENABLED=false`）。
 
-2026-11-27 20:47（Asia/Shanghai）在本机做了一次真实对照（`--embed --rerank`）：Embedding 与 Rerank 都走百炼 API。全部 n=20（existing 12 + holdout 8）。报告：`reports/rag_eval_20261127_204747.md`。Hybrid+Reranker 路径 20 题里有 14 题真正完成重排（usage_tokens 合计 34242，cost 为 unknown），6 题因 TLS/连接错误降级为未重排的 Hybrid 顺序（existing 2 题、holdout 4 题）。因此 Hybrid+Reranker 的数字不是“全部成功重排”后的干净对比，也不能写成已经验证的检索提升。
+2026-12-01 19:53（Asia/Shanghai）在本机做了一次完整真实对照（`--embed --rerank`，报告 [reports/rag_eval_20261201_195309.md](reports/rag_eval_20261201_195309.md)）：Embedding 与 Rerank 都走百炼 API。全部 n=30（existing 12 + dev 10 + holdout 8）。`hybrid_rerank` 30/30 一次成功、无降级、重试次数合计 0、尝试次数合计 30，rerank usage_tokens 合计 76566，cost 为 unknown，约 161 秒。这是完整跑次，不是降级跑次。默认 `RAG_RERANK_ENABLED` 仍为 false，本次只按命令行临时开启对照。
 
-全部 20 题：
+**全部 30 题 overall 不能直接和 2026-11-27 的 20 题比成方法提升**（开发集新加了 10 题）。与旧报告对照时，只应看 existing 12 与 holdout 8（这两组题目和金标未改）；这两组上 dense / bm25 / hybrid 与 2026-11-27 报告一致。旧 holdout 的 `hybrid_rerank` 有 4/8 因 TLS 降级，不能把旧降级跑次当成已验证检索质量，也不能把这次差额简单写成方法变强。
+
+全部 30 题（2026-12-01，完整 rerank）：
 
 | 方法 | K | Hit | Recall | FullCoverage | MRR |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| dense | 1 | 0.750 | 0.667 | 0.600 | 0.750 |
-| dense | 5 | 0.950 | 0.925 | 0.900 | 0.835 |
-| bm25 | 1 | 0.750 | 0.725 | 0.700 | 0.750 |
-| bm25 | 5 | 1.000 | 1.000 | 1.000 | 0.863 |
-| hybrid | 1 | 0.750 | 0.642 | 0.550 | 0.750 |
-| hybrid | 5 | 1.000 | 1.000 | 1.000 | 0.850 |
-| hybrid_rerank | 1 | 0.950 | 0.842 | 0.750 | 0.950 |
-| hybrid_rerank | 5 | 1.000 | 1.000 | 1.000 | 0.967 |
+| dense | 1 | 0.767 | 0.689 | 0.633 | 0.767 |
+| dense | 5 | 0.967 | 0.928 | 0.900 | 0.851 |
+| bm25 | 1 | 0.800 | 0.739 | 0.667 | 0.800 |
+| bm25 | 5 | 1.000 | 1.000 | 1.000 | 0.892 |
+| hybrid | 1 | 0.833 | 0.706 | 0.600 | 0.833 |
+| hybrid | 5 | 1.000 | 1.000 | 1.000 | 0.900 |
+| hybrid_rerank | 1 | 0.967 | 0.878 | 0.800 | 0.967 |
+| hybrid_rerank | 5 | 1.000 | 1.000 | 1.000 | 0.983 |
 
-existing（n=12，真实 API）@5：dense Hit 0.917 / Recall 0.875；bm25 与 hybrid 均为 Hit 1.000 / Recall 1.000；hybrid_rerank 同样 Hit 1.000 / Recall 1.000（其中 2 题降级）。holdout（n=8，真实 API）@5：四种方法 Hit、Recall、FullCoverage 均为 1.000。n=8 的留出集不能单独写成很强的结论。更早的 2026-11-10 / 2026-11-21 报告只有这 12 题的离线 BM25，当时没有同一缓存下的 Dense / Hybrid 对照。
+existing（n=12）@5：dense Hit 0.917 / Recall 0.875；bm25、hybrid、hybrid_rerank 均为 Hit 1.000 / Recall 1.000。dev（n=10）@5：dense Hit 1.000 / Recall 0.933；bm25 / hybrid / hybrid_rerank 均为 Hit 1.000 / Recall 1.000。holdout（n=8）@5：四种方法 Hit、Recall、FullCoverage 均为 1.000；holdout `hybrid_rerank` 的 Recall@1 为 0.938、FullCoverage@1 为 0.875。n=8 或 n=10 的分组不能单独写成很强的方法结论。
 
-一次真实 `qwen3-rerank` 演示（问题：Ridge Regression 的正则化参数 lambda 如何选择？）第一次（20:46）因 `ConnectError: SSL UNEXPECTED_EOF_WHILE_READING` 降级，顺序未变，cost=unknown，报告 `reports/rag_rerank_demo_20261127_204612.md`。第二次（20:48，使用已缓存查询向量）重排成功：Hybrid 顺序 `[22, 2, 23, 21, 8]`，重排后 `[22, 23, 24, 2, 5]`，rerank_ms≈8992，usage_tokens=2233，cost=unknown，报告 `reports/rag_rerank_demo_20261127_204857.md`。这只说明官方接口可以调通并改变顺序，不能写成质量提升。
+作为历史对照：2026-11-27 20:47（Asia/Shanghai）也曾跑过 `--embed --rerank`，当时全部 n=20（existing 12 + holdout 8）。`hybrid_rerank` 20 题里有 14 题真正完成重排（usage_tokens 合计 34242，cost 为 unknown），6 题因 TLS/连接错误降级为未重排的 Hybrid 顺序（existing 2 题、holdout 4 题）。该次全部 20 题数字为：dense@5 Hit 0.950 / Recall 0.925；bm25@5 与 hybrid@5 均为 1.000；hybrid_rerank@1 Hit 0.950 / Recall 0.842 / FullCoverage 0.750，@5 为 1.000。旧 holdout 上降级后的 hybrid_rerank Recall@1 为 0.792、FullCoverage@1 为 0.625，与这次干净跑次的 0.938 / 0.875 之差包含「完整 rerank 对降级跑次」，不能只写成方法变强。该次报告已在整理 `reports/` 时去掉，数字以本节为准。
+
+一次真实 `qwen3-rerank` 演示（问题：Ridge Regression 的正则化参数 lambda 如何选择？）2026-11-27 第一次（20:46）因 `ConnectError: SSL UNEXPECTED_EOF_WHILE_READING` 降级，顺序未变，cost=unknown。第二次（20:48，使用已缓存查询向量）重排成功：Hybrid 顺序 `[22, 2, 23, 21, 8]`，重排后 `[22, 23, 24, 2, 5]`，rerank_ms≈8992，usage_tokens=2233，cost=unknown，报告 [reports/rag_rerank_demo_20261127_204857.md](reports/rag_rerank_demo_20261127_204857.md)。这只说明官方接口可以调通并改变顺序，不能写成质量提升。
 
 ### 自动化测试
 
@@ -246,6 +267,8 @@ existing（n=12，真实 API）@5：dense Hit 0.917 / Recall 0.875；bm25 与 hy
 ```
 
 测试覆盖 API、SQLite、Trace、Agent Loop、Agent 评测指标、RAG 可靠性与检索评测、检索对照/留出集分组、Langfuse 检索字段（离线假客户端），以及可选 Mem0 长期记忆（离线假客户端，默认关闭与 fail-open）。`conftest.py` 会在测试期间移除 `DASHSCOPE_API_KEY`、把数据库和 Trace 指向临时目录，保证测试不会调用真实模型、不会改动本地数据库。[GitHub Actions](.github/workflows/ci.yml) 在 push 和 pull request 时运行测试、mock Agent 评测和 BM25 检索评测，并上传评测报告。
+
+2026-12-01（Asia/Shanghai）本机仓库 venv 下 pytest -q 为 203 passed、1 skipped（含本次新增的 live 分组过滤、优化实验与 RAG 重试/对照测试）。测试过程不调用真实模型。
 
 ### 第一阶段：可观测性与评测升级（Langfuse 可选）
 
@@ -269,7 +292,7 @@ mock 对比只验证评测和版本对比流程，不代表 Qwen 的真实能力
 
 ### 可控优化实验（借鉴 Harness² 的审核门闩，不是自进化 Agent）
 
-[optimize_experiment.py](optimize_experiment.py) 把一次 Prompt 或工具描述改动做成可对照的实验：先根据失败案例**人工编写**候选，再在固定测试集上分别跑原版本和候选，比较成功率、错误、延迟和可核实成本，并留下可回退的版本记录。它借鉴的是 Harness²「提出修改 → 验证 → 人工审核后采用」的思路，**不是**把完整 [Harness²](https://github.com/google-research/harness2) 搬进仓库，也不会让程序自动改生产代码、自动采用新配置，或改写评测标准答案。
+[optimize_experiment.py](optimize_experiment.py) 把一次 Prompt 或工具描述改动做成可对照的实验：先根据失败案例**人工编写**候选，再在固定测试集上分别跑原版本和候选，比较成功率、错误、延迟和可核实成本，并留下可回退的版本记录。它借鉴的是 Harness²「提出修改 → 验证 → 人工审核后采用」的思路，**不是**把完整 [Harness²](https://github.com/google-research/harness2) 搬进仓库，也**不是自进化**：不会让程序自动改生产代码、自动采用新配置，或改写评测标准答案。默认仍是 mock，不花 Qwen 额度；要跑真实模型必须显式传入 `--mode live`。
 
 ```powershell
 .\.venv\Scripts\python.exe optimize_experiment.py compare
@@ -288,7 +311,10 @@ mock 对比只验证评测和版本对比流程，不代表 Qwen 的真实能力
 
 第一版即使审核记录完整，也**不会**把候选写进 `tools.py` 的默认 `SYSTEM_PROMPT`（当前生产版本仍是 `researchpilot-system-2.1`）。`--apply-production` 同样会被拒绝，只会留下审核记录。版本快照在 `experiments/versions/`，可用于查看和作为后续对照的可回退记录，但不能绕过审核门闩去改生产提示词。
 
-2026-12-01 17:27（Asia/Shanghai）在本机用 mock 跑过一次 baseline（`researchpilot-system-2.1`）对 `candidate_quote_tool_numbers_v1` 的对照，报告见 [reports/optimize_experiment_mock_20261201_172754.md](reports/optimize_experiment_mock_20261201_172754.md)。全体均为 16/24（66.7%）：调优集 5/5，留出集 1/4，未分组 10/15。成本均为 unknown（未估算）。两边成功率相同是预期现象（同一套 mock 剧本），**不能写成质量提升，也不能写成 Qwen 准确率**。候选尚未采用，也未跑 live。当前生产 Prompt 仍是 `researchpilot-system-2.1`。
+2026-12-01 17:27（Asia/Shanghai）在本机用 mock 跑过一次 baseline（`researchpilot-system-2.1`）对 `candidate_quote_tool_numbers_v1` 的对照，报告见 [reports/optimize_experiment_mock_20261201_172754.md](reports/optimize_experiment_mock_20261201_172754.md)。全体均为 16/24（66.7%）：调优集 5/5，留出集 1/4，未分组 10/15。成本均为 unknown（未估算）。两边成功率相同是预期现象（同一套 mock 剧本），**不能写成质量提升，也不能写成 Qwen 准确率**。该候选未采用。
+
+同日随后做了上面记录的 Agent live 对照（候选 v2，只跑 tune+holdout）。holdout 均值差值 0，结论「未观察到显著提升」，候选仍未采用。当前生产 Prompt 仍是 `researchpilot-system-2.1`。
+
 
 ### 可选长期记忆（Mem0）
 
@@ -311,23 +337,25 @@ Mem0 是 Agent 的长期记忆层：从对话里抽出值得记住的事实，�
 
 2026-11-27 21:19（Asia/Shanghai）做过一次小范围真实演示（`python memory_obs.py --live-demo`，明确标成 live）。当时 `MEM0_ENABLED` 仍为 false，演示单独走官方 Memory，没有改 `.env`。使用已有百炼 Key：LLM `qwen-plus`，Embedder `text-embedding-v4`（dims=1024），`infer=True`，本地路径 `data/mem0/live_demo/20261127_211926`。先写入一条「演示报告默认对比参数用 Nv=50」的偏好，再用「演示报告默认用多大的 Nv？」取回 1 条记忆（“User prefers to use Nv=50 as the default contrast parameter in demonstration reports”）。add_ms≈9818，search_ms≈947，cost=unknown。报告：`reports/mem0_demo_20261127_211926.md`。这只说明官方接口可以在本机写入并取回，不能写成记忆质量或回答准确率提升。
 
-### Docker（配置已写好，尚未在本机实际构建验证：当前电脑未安装 Docker）
+### Docker（2026-12-01 已在本机验证 `/health` 与 8501）
 
+日常本机演示仍可用上面的 `start_researchpilot.bat`，不必先开 Docker。
 
-日常本机演示仍可用上面的 `start_researchpilot.bat`，不必先装 Docker。
-
-若要用容器启动，先把 `.env.example` 复制为 `.env`。没有 Key 也能先打开界面和接口文档；只有 Agent 问答、AI 分析和 Embedding 检索需要填写 `DASHSCOPE_API_KEY`。切勿把 `.env` 打进镜像或提交到 Git。
+若要用容器启动，先把 `.env.example` 复制为 `.env`。没有 Key 也能先打开界面和接口文档；只有 Agent 问答、AI 分析和 Embedding 检索需要填写 `DASHSCOPE_API_KEY`。切勿把 `.env` 打进镜像或提交到 Git。镜像不会写入密钥。
 
 在仓库根目录执行：
 
 ```powershell
-docker compose up --build
+docker compose -f compose.yaml up --build -d
 ```
 
-启动后：
+启动后检查：
 
+- 健康检查：http://127.0.0.1:8000/health（预期 HTTP 200，`{"status":"ok"}`）
 - 图形界面：http://127.0.0.1:8501
 - API / Swagger：http://127.0.0.1:8000/docs
+
+2026-12-01（Asia/Shanghai）已在本机用 `compose.yaml` 构建并启动：`GET http://127.0.0.1:8000/health` 返回 200 `{"status":"ok"}`，`http://127.0.0.1:8501/` 可打开 Streamlit 页面（`/_stcore/health` 返回 200 `ok`）。这只说明当时映射端口可用，不是更早未验证状态的补写。容器内默认开关仍为 `RAG_RERANK_ENABLED=false`、`MEM0_ENABLED=false`、`LANGFUSE_UPLOAD_PAYLOADS=false`。
 
 两个服务共用同一份镜像、不同启动命令。界面默认读写 `data/results_demo.db`（演示结果库），API 使用 `runtime/research_pilot.db`。这两个库用途不同，不要改成同一个路径。数据通过挂载目录留在本机：`data/`（结果库和上传文件）、`runtime/`（API 数据库和 Trace 日志）。关掉容器后这些文件还在。
 
@@ -338,8 +366,10 @@ docker build -t researchpilot .
 docker run --rm -p 8000:8000 --env-file .env -v ${PWD}/runtime:/app/runtime researchpilot
 ```
 
-停止：在启动的终端按 `Ctrl+C`，或另开一个终端执行 `docker compose down`。
+停止：执行 `docker compose -f compose.yaml down`。前台启动时也可在该终端按 `Ctrl+C`。
+
+已知限制：本机 Docker Desktop 的 AutoStart 为 false，Quit Desktop 会停止容器（Compose 的 RestartPolicy 为 no）。重新打开 Docker Desktop 后需要再执行一次 `docker compose -f compose.yaml up -d`。
 
 ## 当前范围
 
-这是一个面向本地科研场景的原型。知识索引使用 JSON 和内存相似度计算，适合小规模语料；项目尚未提供鉴权或面向公网的部署配置。Agent 的 mock 评测验证的是工程行为，不能当成 Qwen 准确率；真实模型表现以 2026-11-27 的 live 12 题为已验证基线（58.3%，不是高准确率）。答案检查目前仍以关键词和 expected_facts 规则判定任务是否成功；知识库引用的 validity / support 是单独统计的指标，不计入任务成功率。RAG 对照数字只来自 2026-11-27 这次实跑，且 Hybrid+Reranker 有部分题目降级，不把未验证的检索提升写成成果。可选 Mem0 长期记忆默认关闭；一次真实演示只验证了可以写入并取回，不把未验证的记忆提升写成成果。可选的可控优化实验（`optimize_experiment.py`）只做人工候选与基线的对照和报告，默认 mock，第一版不跑 live，也不会自动把候选写成默认系统提示词；mock 对照不能写成质量提升。
+这是一个面向本地科研场景的原型。知识索引使用 JSON 和内存相似度计算，适合小规模语料；项目尚未提供鉴权或面向公网的部署配置。Agent 的 mock 评测验证的是工程行为，不能当成 Qwen 准确率。真实模型方面：2026-11-27 的 live 12 题成功率为 58.3%（不是高准确率）；2026-12-01 在 tune+holdout（15 题）上对生产 Prompt `researchpilot-system-2.1` 与人工候选 v2 各跑 3 轮，holdout 均值都是 76.7%、差值 0，结论「未观察到显著提升」，候选未采用。答案检查目前仍以关键词和 expected_facts 规则判定任务是否成功；知识库引用的 validity / support 是单独统计的指标，不计入任务成功率。最新完整 RAG 对照是 2026-12-01 的 30 题跑次（30/30 rerank 一次成功、无降级），口径是 Hit/Recall/FullCoverage/MRR，不算 nDCG；全部 30 题 overall 不能直接和 2026-11-27 的 20 题比成方法提升。Reranker、Mem0 默认关闭，`LANGFUSE_UPLOAD_PAYLOADS` 默认 false。Mem0 的一次真实演示只验证了可以写入并取回，不把未验证的记忆提升写成成果。可选的可控优化实验（`optimize_experiment.py`）只做受控对照：人工编写候选、在固定集上比较、审核通过前不采用，**不是自进化**；默认 mock，live 必须显式 `--mode live`；mock 对照不是质量提升，也不会自动把候选写成默认系统提示词。生产 Prompt 仍是 `researchpilot-system-2.1`。

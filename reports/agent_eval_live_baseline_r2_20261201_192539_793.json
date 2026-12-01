@@ -1,0 +1,1298 @@
+{
+  "mode": "live",
+  "created_at": "20261201_192539_793",
+  "metrics": {
+    "total": 15,
+    "task_success_rate": 0.6666666666666666,
+    "tool_selection_precision": 0.9375,
+    "tool_selection_recall": 0.8823529411764706,
+    "exact_sequence_accuracy": 0.8666666666666667,
+    "avg_tool_calls": 1.0666666666666667,
+    "avg_latency_ms": 8513.403333333334,
+    "tool_execution_success_rate": 1.0,
+    "tasks_with_tool_errors": 0,
+    "failure_reasons": {
+      "wrong_answer": 5,
+      "missing_tool": 1
+    },
+    "failed": 0,
+    "tool_recall": 0.9333333333333333,
+    "full_coverage": 0.9333333333333333,
+    "extra_call_rate": 0.06666666666666667,
+    "avg_rounds": 2.066666666666667,
+    "token_usage": {
+      "prompt_tokens": 69242,
+      "completion_tokens": 3486,
+      "total_tokens": 72728,
+      "usage_complete": true,
+      "cost": null
+    },
+    "metrics_by_split": {
+      "tune": {
+        "total": 5,
+        "task_success_rate": 0.6,
+        "case_ids": [
+          "single_tool_by_id",
+          "single_tool_by_params",
+          "knowledge_lookup",
+          "multi_tool_ordered",
+          "nonexistent_experiment"
+        ]
+      },
+      "holdout": {
+        "total": 10,
+        "task_success_rate": 0.7,
+        "case_ids": [
+          "holdout_results_compare_iq_mnist_direct",
+          "holdout_results_santafe_query_clean",
+          "holdout_results_best_mnist_direct",
+          "holdout_results_missing_santafe_nv",
+          "holdout_experiment_by_id_acc_p",
+          "holdout_experiment_by_params_acc_i",
+          "holdout_knowledge_virtual_node_interval",
+          "holdout_multi_tool_acc_p_and_intensity",
+          "holdout_unanswerable_junction_temperature",
+          "holdout_results_mnist_masked_nv70_i"
+        ]
+      },
+      "unspecified": null
+    },
+    "citation_validity_rate": 0.75,
+    "citation_support_rate": 0.5,
+    "citation_total": 8,
+    "citations_valid": 6,
+    "citation_support_total": 6,
+    "citations_supported": 3,
+    "answers_with_citations": 5
+  },
+  "records": [
+    {
+      "id": "single_tool_by_id",
+      "category": "single_tool",
+      "question": "实验1的 IQ accuracy 是多少？",
+      "expected_tools": [
+        "find_experiment_by_id"
+      ],
+      "actual_tools": [
+        "find_experiment_by_id"
+      ],
+      "tool_statuses": [
+        "ok"
+      ],
+      "tool_errors": 0,
+      "matched_calls": 1,
+      "precision": 1.0,
+      "recall": 1.0,
+      "exact_sequence": true,
+      "status": "completed",
+      "error_type": null,
+      "error": null,
+      "answer": "实验1的IQ准确率（acc_iq）是0.8974，即89.74%。",
+      "answer_ok": true,
+      "answer_problems": [],
+      "success": true,
+      "failure_reasons": [],
+      "latency_ms": 11805.08,
+      "rounds": 2,
+      "task_id": "22cce4848ac44901b500430754fdf47d",
+      "split": "tune",
+      "usage": {
+        "prompt_tokens": 4211,
+        "completion_tokens": 69,
+        "total_tokens": 4280,
+        "usage_complete": true,
+        "model_rounds": 2,
+        "usage_recorded_rounds": 2,
+        "cost": null,
+        "rounds": [
+          {
+            "prompt_tokens": 1984,
+            "completion_tokens": 42,
+            "total_tokens": 2026
+          },
+          {
+            "prompt_tokens": 2227,
+            "completion_tokens": 27,
+            "total_tokens": 2254
+          }
+        ]
+      },
+      "citation_validity": {
+        "total": 0,
+        "valid": 0,
+        "rate": null,
+        "items": []
+      },
+      "citation_support": {
+        "total": 0,
+        "supported": 0,
+        "rate": null,
+        "items": []
+      },
+      "retrieved_knowledge_count": 0
+    },
+    {
+      "id": "single_tool_by_params",
+      "category": "single_tool",
+      "question": "KF=15530000000，KINJ=12430000000 的实验，三种 readout 准确率分别是多少？",
+      "expected_tools": [
+        "find_experiment_by_params"
+      ],
+      "actual_tools": [
+        "find_experiment_by_params"
+      ],
+      "tool_statuses": [
+        "ok"
+      ],
+      "tool_errors": 0,
+      "matched_calls": 1,
+      "precision": 1.0,
+      "recall": 1.0,
+      "exact_sequence": true,
+      "status": "completed",
+      "error_type": null,
+      "error": null,
+      "answer": "根据查询结果，KF=15530000000 和 KINJ=12430000000 的实验中，三种读出方式的准确率分别为：\n\n- I 读出准确率：90.84%\n- IQ 读出准确率：89.74%\n- P 读出准确率：89.84%\n\n注意：这些准确率数据来自MNIST分类任务，数值越高表示性能越好。",
+      "answer_ok": false,
+      "answer_problems": [
+        "missing keyword: 0.9",
+        "missing keyword: 0.89",
+        "missing keyword: 0.88"
+      ],
+      "success": false,
+      "failure_reasons": [
+        "wrong_answer"
+      ],
+      "latency_ms": 7688.89,
+      "rounds": 2,
+      "task_id": "5c2928adccb94939b2b63e7b08293152",
+      "split": "tune",
+      "usage": {
+        "prompt_tokens": 4339,
+        "completion_tokens": 208,
+        "total_tokens": 4547,
+        "usage_complete": true,
+        "model_rounds": 2,
+        "usage_recorded_rounds": 2,
+        "cost": null,
+        "rounds": [
+          {
+            "prompt_tokens": 2018,
+            "completion_tokens": 102,
+            "total_tokens": 2120
+          },
+          {
+            "prompt_tokens": 2321,
+            "completion_tokens": 106,
+            "total_tokens": 2427
+          }
+        ]
+      },
+      "citation_validity": {
+        "total": 0,
+        "valid": 0,
+        "rate": null,
+        "items": []
+      },
+      "citation_support": {
+        "total": 0,
+        "supported": 0,
+        "rate": null,
+        "items": []
+      },
+      "retrieved_knowledge_count": 0
+    },
+    {
+      "id": "knowledge_lookup",
+      "category": "single_tool",
+      "question": "Intensity Readout 是如何定义的？",
+      "expected_tools": [
+        "search_research_knowledge"
+      ],
+      "actual_tools": [
+        "search_research_knowledge"
+      ],
+      "tool_statuses": [
+        "ok"
+      ],
+      "tool_errors": 0,
+      "matched_calls": 1,
+      "precision": 1.0,
+      "recall": 1.0,
+      "exact_sequence": true,
+      "status": "completed",
+      "error_type": null,
+      "error": null,
+      "answer": "根据科研知识库的检索结果，**Intensity Readout（光强读出）** 的定义如下：\n\n- 它仅使用光场复振幅 $ a $ 的模平方，即 **Intensity = $|a|^2$** [chunk_id:11]。\n- 每个虚拟节点（virtual node, Nv）只产生一个实值状态（即光强），因此储层状态维度（Reservoir State Dimension）等于虚拟节点数：  \n  **Reservoir State Dimension = Nv** [chunk_id:11]。\n- 例如，当 Nv = 250 时，Intensity State Dimension = 250 [chunk_id:11, chunk_id:12]。\n\n这与 **IQ Readout** 形成对比：后者保留复振幅的实部（I）和虚部（Q），每个虚拟节点贡献两个状态，故状态维数为 $2 \\times \\text{Nv}$ [chunk_id:10]。\n\n如需进一步了解其物理实现、适用场景或与其他读出方式的性能差异，可继续提问。",
+      "answer_ok": true,
+      "answer_problems": [],
+      "success": true,
+      "failure_reasons": [],
+      "latency_ms": 9222.96,
+      "rounds": 2,
+      "task_id": "c33dc1e9f6194beb9440b2fa03d1f5c0",
+      "split": "tune",
+      "usage": {
+        "prompt_tokens": 4665,
+        "completion_tokens": 284,
+        "total_tokens": 4949,
+        "usage_complete": true,
+        "model_rounds": 2,
+        "usage_recorded_rounds": 2,
+        "cost": null,
+        "rounds": [
+          {
+            "prompt_tokens": 1984,
+            "completion_tokens": 46,
+            "total_tokens": 2030
+          },
+          {
+            "prompt_tokens": 2681,
+            "completion_tokens": 238,
+            "total_tokens": 2919
+          }
+        ]
+      },
+      "citation_validity": {
+        "total": 3,
+        "valid": 3,
+        "rate": 1.0,
+        "items": [
+          {
+            "raw": "[chunk_id:11]",
+            "valid": true,
+            "reason": null,
+            "chunk_id": 11,
+            "chunk_key": null,
+            "source_file": null,
+            "ref_index": null
+          },
+          {
+            "raw": "[chunk_id:11]",
+            "valid": true,
+            "reason": null,
+            "chunk_id": 11,
+            "chunk_key": null,
+            "source_file": null,
+            "ref_index": null
+          },
+          {
+            "raw": "[chunk_id:10]",
+            "valid": true,
+            "reason": null,
+            "chunk_id": 10,
+            "chunk_key": null,
+            "source_file": null,
+            "ref_index": null
+          }
+        ]
+      },
+      "citation_support": {
+        "total": 3,
+        "supported": 2,
+        "rate": 0.6666666666666666,
+        "items": [
+          {
+            "raw": "[chunk_id:11]",
+            "supported": false,
+            "applicable": true,
+            "reasons": [
+              "missing number 2.0",
+              "token coverage 0.25 < 0.5"
+            ],
+            "chunk_id": 11,
+            "numbers": [
+              2.0
+            ],
+            "token_coverage": 0.25,
+            "content_token_count": 12
+          },
+          {
+            "raw": "[chunk_id:11]",
+            "supported": true,
+            "applicable": true,
+            "reasons": [],
+            "chunk_id": 11,
+            "numbers": [],
+            "token_coverage": 1.0,
+            "content_token_count": 4
+          },
+          {
+            "raw": "[chunk_id:10]",
+            "supported": true,
+            "applicable": true,
+            "reasons": [],
+            "chunk_id": 10,
+            "numbers": [
+              2.0
+            ],
+            "token_coverage": 0.5,
+            "content_token_count": 36
+          }
+        ]
+      },
+      "retrieved_knowledge_count": 3
+    },
+    {
+      "id": "multi_tool_ordered",
+      "category": "multi_tool",
+      "question": "实验1的 IQ accuracy 为什么比 I accuracy 低？",
+      "expected_tools": [
+        "find_experiment_by_id",
+        "search_research_knowledge"
+      ],
+      "actual_tools": [],
+      "tool_statuses": [],
+      "tool_errors": 0,
+      "matched_calls": 0,
+      "precision": 1.0,
+      "recall": 0.0,
+      "exact_sequence": false,
+      "status": "completed",
+      "error_type": null,
+      "error": null,
+      "answer": "要解释“实验1的 IQ accuracy 为什么比 I accuracy 低”，我需要：\n\n1. 首先确认“实验1”具体指哪一组实验参数（例如 task、Nv、theta_ps、condition 等），因为当前问题中未提供实验1的定义；\n2. 查询实验1中 IQ 和 I 读出方式对应的实际 accuracy 数值（需明确任务，如 MNIST）；\n3. 检索科研知识库，查找关于“IQ 读出在某些条件下性能反而低于 I 读出”的机制性解释（例如相位噪声敏感性、IQ 解调失配、量化误差放大等）。\n\n但当前问题中：\n- “实验1”未定义（无 ID、无参数）→ 无法调用 `find_experiment_by_id` 或 `find_experiment_by_params`；\n- 未说明是哪个任务（MNIST？Santa Fe？）、Nv、theta、condition 等 → 无法调用 `query_experiment_results` 或 `compare_iq_readout`；\n- 因此，既无法获取数据，也无法锚定检索范围。\n\n根据规则：\n- 所有原因/机制类问题必须先调用 `search_research_knowledge`；\n- 但检索问题需基于**已确认事实**，而目前连“实验1的 IQ accuracy 确实低于 I accuracy”这一事实都未验证。\n\n✅ 正确的第一步是：  \n→ 先澄清“实验1”对应的具体参数或 ID，或提供其 accuracy 数值（I vs IQ），才能继续。\n\n请补充以下任一信息：\n- 实验1 的 ID（如 `experiment_id = 123`），或  \n- 实验1 的参数（如 `task=mnist, nv=50, theta_ps=200, condition=masked`），或  \n- 实验1 中 I 和 IQ 的具体 accuracy 数值（例如：I=94.2%，IQ=93.5%）。\n\n收到后我将立即：\n1. 查询该组数据是否真实存在且 IQ < I；\n2. 检索相关物理机制解释。\n\n请提供补充信息。",
+      "answer_ok": false,
+      "answer_problems": [
+        "missing keyword: 0.01"
+      ],
+      "success": false,
+      "failure_reasons": [
+        "wrong_answer",
+        "missing_tool"
+      ],
+      "latency_ms": 11508.14,
+      "rounds": 1,
+      "task_id": "bec5b8316209498f91c311ce0c64cb3d",
+      "split": "tune",
+      "usage": {
+        "prompt_tokens": 1989,
+        "completion_tokens": 463,
+        "total_tokens": 2452,
+        "usage_complete": true,
+        "model_rounds": 1,
+        "usage_recorded_rounds": 1,
+        "cost": null,
+        "rounds": [
+          {
+            "prompt_tokens": 1989,
+            "completion_tokens": 463,
+            "total_tokens": 2452
+          }
+        ]
+      },
+      "citation_validity": {
+        "total": 0,
+        "valid": 0,
+        "rate": null,
+        "items": []
+      },
+      "citation_support": {
+        "total": 0,
+        "supported": 0,
+        "rate": null,
+        "items": []
+      },
+      "retrieved_knowledge_count": 0
+    },
+    {
+      "id": "nonexistent_experiment",
+      "category": "nonexistent_id",
+      "question": "实验99的准确率是多少？",
+      "expected_tools": [
+        "find_experiment_by_id"
+      ],
+      "actual_tools": [
+        "find_experiment_by_id"
+      ],
+      "tool_statuses": [
+        "ok"
+      ],
+      "tool_errors": 0,
+      "matched_calls": 1,
+      "precision": 1.0,
+      "recall": 1.0,
+      "exact_sequence": true,
+      "status": "completed",
+      "error_type": null,
+      "error": null,
+      "answer": "实验ID 99在数据库中未找到。",
+      "answer_ok": true,
+      "answer_problems": [],
+      "success": true,
+      "failure_reasons": [],
+      "latency_ms": 3746.29,
+      "rounds": 2,
+      "task_id": "f5adb55364fb44eeab5f9d48720a7067",
+      "split": "tune",
+      "usage": {
+        "prompt_tokens": 4035,
+        "completion_tokens": 56,
+        "total_tokens": 4091,
+        "usage_complete": true,
+        "model_rounds": 2,
+        "usage_recorded_rounds": 2,
+        "cost": null,
+        "rounds": [
+          {
+            "prompt_tokens": 1984,
+            "completion_tokens": 45,
+            "total_tokens": 2029
+          },
+          {
+            "prompt_tokens": 2051,
+            "completion_tokens": 11,
+            "total_tokens": 2062
+          }
+        ]
+      },
+      "citation_validity": {
+        "total": 0,
+        "valid": 0,
+        "rate": null,
+        "items": []
+      },
+      "citation_support": {
+        "total": 0,
+        "supported": 0,
+        "rate": null,
+        "items": []
+      },
+      "retrieved_knowledge_count": 0
+    },
+    {
+      "id": "holdout_results_compare_iq_mnist_direct",
+      "category": "results_query",
+      "question": "MNIST 在 Nv=35、theta=500ps、direct 条件下 IQ 比 I 好多少？",
+      "expected_tools": [
+        "compare_iq_readout"
+      ],
+      "actual_tools": [
+        "compare_iq_readout"
+      ],
+      "tool_statuses": [
+        "ok"
+      ],
+      "tool_errors": 0,
+      "matched_calls": 1,
+      "precision": 1.0,
+      "recall": 1.0,
+      "exact_sequence": true,
+      "status": "completed",
+      "error_type": null,
+      "error": null,
+      "answer": "在 MNIST 任务中，Nv=35、theta=500ps、direct 条件下，IQ 读出相比 I 读出的准确率提升了 11.56 个百分点（从 74.4% 提升到 85.96%），相对提升幅度为 15.54%。",
+      "answer_ok": true,
+      "answer_problems": [],
+      "success": true,
+      "failure_reasons": [],
+      "latency_ms": 6809.63,
+      "rounds": 2,
+      "task_id": "aaa1bc2025e84d7983665f44c8da83fd",
+      "split": "holdout",
+      "usage": {
+        "prompt_tokens": 4305,
+        "completion_tokens": 205,
+        "total_tokens": 4510,
+        "usage_complete": true,
+        "model_rounds": 2,
+        "usage_recorded_rounds": 2,
+        "cost": null,
+        "rounds": [
+          {
+            "prompt_tokens": 2007,
+            "completion_tokens": 127,
+            "total_tokens": 2134
+          },
+          {
+            "prompt_tokens": 2298,
+            "completion_tokens": 78,
+            "total_tokens": 2376
+          }
+        ]
+      },
+      "citation_validity": {
+        "total": 0,
+        "valid": 0,
+        "rate": null,
+        "items": []
+      },
+      "citation_support": {
+        "total": 0,
+        "supported": 0,
+        "rate": null,
+        "items": []
+      },
+      "retrieved_knowledge_count": 0
+    },
+    {
+      "id": "holdout_results_santafe_query_clean",
+      "category": "results_query",
+      "question": "santafe 在无噪声（clean）、8bit 量化、Nv=100、theta=175ps 时，IQ 的 test NMSE 是多少？",
+      "expected_tools": [
+        "query_experiment_results"
+      ],
+      "actual_tools": [
+        "query_experiment_results"
+      ],
+      "tool_statuses": [
+        "ok"
+      ],
+      "tool_errors": 0,
+      "matched_calls": 1,
+      "precision": 1.0,
+      "recall": 1.0,
+      "exact_sequence": true,
+      "status": "completed",
+      "error_type": null,
+      "error": null,
+      "answer": "在 Santa Fe 时间序列预测任务中，当条件为无噪声（clean）、8bit 量化（bits=8）、虚拟节点数 Nv=100、节点间隔 theta=175ps 时，IQ 读出方式在测试集（test）上的 NMSE 均值为 **0.0193**（标准差 0.0058），基于 10 次随机种子实验 [source: summary.csv#L19]。",
+      "answer_ok": false,
+      "answer_problems": [
+        "missing tool evidence santafe_clean8_iq_test_nmse"
+      ],
+      "success": false,
+      "failure_reasons": [
+        "wrong_answer"
+      ],
+      "latency_ms": 7584.06,
+      "rounds": 2,
+      "task_id": "155a44b6fa1c4c92aeb900a7c3109fb2",
+      "split": "holdout",
+      "usage": {
+        "prompt_tokens": 4442,
+        "completion_tokens": 240,
+        "total_tokens": 4682,
+        "usage_complete": true,
+        "model_rounds": 2,
+        "usage_recorded_rounds": 2,
+        "cost": null,
+        "rounds": [
+          {
+            "prompt_tokens": 2014,
+            "completion_tokens": 134,
+            "total_tokens": 2148
+          },
+          {
+            "prompt_tokens": 2428,
+            "completion_tokens": 106,
+            "total_tokens": 2534
+          }
+        ]
+      },
+      "citation_validity": {
+        "total": 1,
+        "valid": 0,
+        "rate": 0.0,
+        "items": [
+          {
+            "raw": "[source: summary.csv#L19]",
+            "valid": false,
+            "reason": "citation not in retrieved chunks",
+            "chunk_id": "L19",
+            "chunk_key": null,
+            "source_file": "summary.csv",
+            "ref_index": null
+          }
+        ]
+      },
+      "citation_support": {
+        "total": 0,
+        "supported": 0,
+        "rate": null,
+        "items": []
+      },
+      "retrieved_knowledge_count": 0
+    },
+    {
+      "id": "holdout_results_best_mnist_direct",
+      "category": "results_query",
+      "question": "只看 direct 条件，哪组 MNIST 参数的准确率最高？",
+      "expected_tools": [
+        "find_best_results"
+      ],
+      "actual_tools": [
+        "find_best_results"
+      ],
+      "tool_statuses": [
+        "ok"
+      ],
+      "tool_errors": 0,
+      "matched_calls": 1,
+      "precision": 1.0,
+      "recall": 1.0,
+      "exact_sequence": true,
+      "status": "completed",
+      "error_type": null,
+      "error": null,
+      "answer": "在 direct 条件下，MNIST 任务的最高准确率为 **86.92%**，对应的参数组合为：\n\n- 虚拟节点数（Nv）：140  \n- 节点间隔（θ）：125.0 ps  \n- 读出方式：IQ  \n\n这是当前实验数据库中 direct 条件下的最优结果 [source: mnist_fixed_delay_summary.csv#L7]。",
+      "answer_ok": false,
+      "answer_problems": [
+        "missing tool evidence best_direct_mean",
+        "missing tool evidence best_direct_nv",
+        "missing tool evidence best_direct_theta"
+      ],
+      "success": false,
+      "failure_reasons": [
+        "wrong_answer"
+      ],
+      "latency_ms": 5754.73,
+      "rounds": 2,
+      "task_id": "ac9e024d744a4ef9bad6ea3e33eef2ff",
+      "split": "holdout",
+      "usage": {
+        "prompt_tokens": 4337,
+        "completion_tokens": 152,
+        "total_tokens": 4489,
+        "usage_complete": true,
+        "model_rounds": 2,
+        "usage_recorded_rounds": 2,
+        "cost": null,
+        "rounds": [
+          {
+            "prompt_tokens": 1993,
+            "completion_tokens": 57,
+            "total_tokens": 2050
+          },
+          {
+            "prompt_tokens": 2344,
+            "completion_tokens": 95,
+            "total_tokens": 2439
+          }
+        ]
+      },
+      "citation_validity": {
+        "total": 1,
+        "valid": 0,
+        "rate": 0.0,
+        "items": [
+          {
+            "raw": "[source: mnist_fixed_delay_summary.csv#L7]",
+            "valid": false,
+            "reason": "citation not in retrieved chunks",
+            "chunk_id": "L7",
+            "chunk_key": null,
+            "source_file": "mnist_fixed_delay_summary.csv",
+            "ref_index": null
+          }
+        ]
+      },
+      "citation_support": {
+        "total": 0,
+        "supported": 0,
+        "rate": null,
+        "items": []
+      },
+      "retrieved_knowledge_count": 0
+    },
+    {
+      "id": "holdout_results_missing_santafe_nv",
+      "category": "results_query",
+      "question": "santafe 在 Nv=200 时的 NMSE 是多少？",
+      "expected_tools": [
+        "query_experiment_results"
+      ],
+      "actual_tools": [
+        "query_experiment_results"
+      ],
+      "tool_statuses": [
+        "ok"
+      ],
+      "tool_errors": 0,
+      "matched_calls": 1,
+      "precision": 1.0,
+      "recall": 1.0,
+      "exact_sequence": true,
+      "status": "completed",
+      "error_type": null,
+      "error": null,
+      "answer": "实验数据库中没有 Nv=200 的 Santa Fe 实验结果。根据可用数据，Santa Fe 任务支持的虚拟节点数 Nv 取值为：[35, 50, 70, 100, 125, 140, 175]。\n\n如果您需要 Santa Fe 的 NMSE 数据，我可以查询这些可用的 Nv 值中的某一个，或者您也可以指定其他参数（如 theta_ps、condition 或 split）来进一步筛选。",
+      "answer_ok": true,
+      "answer_problems": [],
+      "success": true,
+      "failure_reasons": [],
+      "latency_ms": 6161.82,
+      "rounds": 2,
+      "task_id": "660fea61458d44a0ab4558a9f9407b3b",
+      "split": "holdout",
+      "usage": {
+        "prompt_tokens": 4396,
+        "completion_tokens": 178,
+        "total_tokens": 4574,
+        "usage_complete": true,
+        "model_rounds": 2,
+        "usage_recorded_rounds": 2,
+        "cost": null,
+        "rounds": [
+          {
+            "prompt_tokens": 1994,
+            "completion_tokens": 66,
+            "total_tokens": 2060
+          },
+          {
+            "prompt_tokens": 2402,
+            "completion_tokens": 112,
+            "total_tokens": 2514
+          }
+        ]
+      },
+      "citation_validity": {
+        "total": 0,
+        "valid": 0,
+        "rate": null,
+        "items": []
+      },
+      "citation_support": {
+        "total": 0,
+        "supported": 0,
+        "rate": null,
+        "items": []
+      },
+      "retrieved_knowledge_count": 0
+    },
+    {
+      "id": "holdout_experiment_by_id_acc_p",
+      "category": "experiment_query",
+      "question": "实验1的 P accuracy 是多少？",
+      "expected_tools": [
+        "find_experiment_by_id"
+      ],
+      "actual_tools": [
+        "find_experiment_by_id"
+      ],
+      "tool_statuses": [
+        "ok"
+      ],
+      "tool_errors": 0,
+      "matched_calls": 1,
+      "precision": 1.0,
+      "recall": 1.0,
+      "exact_sequence": true,
+      "status": "completed",
+      "error_type": null,
+      "error": null,
+      "answer": "实验1的P accuracy（P准确率）是0.8984。",
+      "answer_ok": true,
+      "answer_problems": [],
+      "success": true,
+      "failure_reasons": [],
+      "latency_ms": 3724.12,
+      "rounds": 2,
+      "task_id": "b2983383d93a430d9f86d56d0f021b02",
+      "split": "holdout",
+      "usage": {
+        "prompt_tokens": 4212,
+        "completion_tokens": 61,
+        "total_tokens": 4273,
+        "usage_complete": true,
+        "model_rounds": 2,
+        "usage_recorded_rounds": 2,
+        "cost": null,
+        "rounds": [
+          {
+            "prompt_tokens": 1984,
+            "completion_tokens": 43,
+            "total_tokens": 2027
+          },
+          {
+            "prompt_tokens": 2228,
+            "completion_tokens": 18,
+            "total_tokens": 2246
+          }
+        ]
+      },
+      "citation_validity": {
+        "total": 0,
+        "valid": 0,
+        "rate": null,
+        "items": []
+      },
+      "citation_support": {
+        "total": 0,
+        "supported": 0,
+        "rate": null,
+        "items": []
+      },
+      "retrieved_knowledge_count": 0
+    },
+    {
+      "id": "holdout_experiment_by_params_acc_i",
+      "category": "param_query",
+      "question": "KF=15530000000，KINJ=12430000000 的实验，I accuracy 是多少？",
+      "expected_tools": [
+        "find_experiment_by_params"
+      ],
+      "actual_tools": [
+        "find_experiment_by_params"
+      ],
+      "tool_statuses": [
+        "ok"
+      ],
+      "tool_errors": 0,
+      "matched_calls": 1,
+      "precision": 1.0,
+      "recall": 1.0,
+      "exact_sequence": true,
+      "status": "completed",
+      "error_type": null,
+      "error": null,
+      "answer": "KF=15530000000，KINJ=12430000000 的实验中，I accuracy 为 0.9084（即 90.84%）。",
+      "answer_ok": true,
+      "answer_problems": [],
+      "success": true,
+      "failure_reasons": [],
+      "latency_ms": 5500.08,
+      "rounds": 2,
+      "task_id": "ba89f73443974507b7fedd081cdfdd0d",
+      "split": "holdout",
+      "usage": {
+        "prompt_tokens": 4319,
+        "completion_tokens": 146,
+        "total_tokens": 4465,
+        "usage_complete": true,
+        "model_rounds": 2,
+        "usage_recorded_rounds": 2,
+        "cost": null,
+        "rounds": [
+          {
+            "prompt_tokens": 2013,
+            "completion_tokens": 92,
+            "total_tokens": 2105
+          },
+          {
+            "prompt_tokens": 2306,
+            "completion_tokens": 54,
+            "total_tokens": 2360
+          }
+        ]
+      },
+      "citation_validity": {
+        "total": 0,
+        "valid": 0,
+        "rate": null,
+        "items": []
+      },
+      "citation_support": {
+        "total": 0,
+        "supported": 0,
+        "rate": null,
+        "items": []
+      },
+      "retrieved_knowledge_count": 0
+    },
+    {
+      "id": "holdout_knowledge_virtual_node_interval",
+      "category": "knowledge",
+      "question": "资料里写到，当 DT = 1 ns、Nv = 250 时，虚拟节点之间的间隔大约是多少？",
+      "expected_tools": [
+        "search_research_knowledge"
+      ],
+      "actual_tools": [
+        "search_research_knowledge"
+      ],
+      "tool_statuses": [
+        "ok"
+      ],
+      "tool_errors": 0,
+      "matched_calls": 1,
+      "precision": 1.0,
+      "recall": 1.0,
+      "exact_sequence": true,
+      "status": "completed",
+      "error_type": null,
+      "error": null,
+      "answer": "根据科研知识库检索结果：\n\n- 明确指出当 DT = 1 ns、Nv = 250 时，虚拟节点之间的间隔（theta）**约为 4 ps** [chunk_id:44]。\n- 该值源于当前程序中对虚拟节点结构的实现方式，即 theta ≈ DT / Nv = 1 ns / 250 = 4 ps [chunk_id:14]。\n\n因此，资料中写到的虚拟节点之间的间隔大约是 **4 ps**。",
+      "answer_ok": true,
+      "answer_problems": [],
+      "success": true,
+      "failure_reasons": [],
+      "latency_ms": 7859.58,
+      "rounds": 2,
+      "task_id": "b439e47187e640e2a043e829859d1980",
+      "split": "holdout",
+      "usage": {
+        "prompt_tokens": 4871,
+        "completion_tokens": 226,
+        "total_tokens": 5097,
+        "usage_complete": true,
+        "model_rounds": 2,
+        "usage_recorded_rounds": 2,
+        "cost": null,
+        "rounds": [
+          {
+            "prompt_tokens": 2005,
+            "completion_tokens": 113,
+            "total_tokens": 2118
+          },
+          {
+            "prompt_tokens": 2866,
+            "completion_tokens": 113,
+            "total_tokens": 2979
+          }
+        ]
+      },
+      "citation_validity": {
+        "total": 2,
+        "valid": 2,
+        "rate": 1.0,
+        "items": [
+          {
+            "raw": "[chunk_id:44]",
+            "valid": true,
+            "reason": null,
+            "chunk_id": 44,
+            "chunk_key": null,
+            "source_file": null,
+            "ref_index": null
+          },
+          {
+            "raw": "[chunk_id:14]",
+            "valid": true,
+            "reason": null,
+            "chunk_id": 14,
+            "chunk_key": null,
+            "source_file": null,
+            "ref_index": null
+          }
+        ]
+      },
+      "citation_support": {
+        "total": 2,
+        "supported": 1,
+        "rate": 0.5,
+        "items": [
+          {
+            "raw": "[chunk_id:44]",
+            "supported": true,
+            "applicable": true,
+            "reasons": [],
+            "chunk_id": 44,
+            "numbers": [
+              1.0,
+              250.0,
+              4.0
+            ],
+            "token_coverage": 0.5263157894736842,
+            "content_token_count": 19
+          },
+          {
+            "raw": "[chunk_id:14]",
+            "supported": false,
+            "applicable": true,
+            "reasons": [
+              "missing number 4.0",
+              "token coverage 0.38 < 0.5"
+            ],
+            "chunk_id": 14,
+            "numbers": [
+              1.0,
+              250.0,
+              4.0
+            ],
+            "token_coverage": 0.38461538461538464,
+            "content_token_count": 26
+          }
+        ]
+      },
+      "retrieved_knowledge_count": 3
+    },
+    {
+      "id": "holdout_multi_tool_acc_p_and_intensity",
+      "category": "multi_tool",
+      "question": "请先查询实验1的 P accuracy，再根据资料说明 Intensity Readout 使用的是什么量。",
+      "expected_tools": [
+        "find_experiment_by_id",
+        "search_research_knowledge"
+      ],
+      "actual_tools": [
+        "find_experiment_by_id",
+        "search_research_knowledge"
+      ],
+      "tool_statuses": [
+        "ok",
+        "ok"
+      ],
+      "tool_errors": 0,
+      "matched_calls": 2,
+      "precision": 1.0,
+      "recall": 1.0,
+      "exact_sequence": true,
+      "status": "completed",
+      "error_type": null,
+      "error": null,
+      "answer": "根据实验1的查询结果，P accuracy为0.8984（89.84%）。\n\n根据科研知识库检索结果，Intensity Readout（光强读出）使用的是光的强度（Intensity），其数学表达式为 **Intensity = |a|²**，即复数场振幅a的模平方[chunk_id:11]。",
+      "answer_ok": true,
+      "answer_problems": [],
+      "success": true,
+      "failure_reasons": [],
+      "latency_ms": 9153.17,
+      "rounds": 3,
+      "task_id": "58dedf7571844883a7792aca9e4efb10",
+      "split": "holdout",
+      "usage": {
+        "prompt_tokens": 7207,
+        "completion_tokens": 195,
+        "total_tokens": 7402,
+        "usage_complete": true,
+        "model_rounds": 3,
+        "usage_recorded_rounds": 3,
+        "cost": null,
+        "rounds": [
+          {
+            "prompt_tokens": 1998,
+            "completion_tokens": 44,
+            "total_tokens": 2042
+          },
+          {
+            "prompt_tokens": 2243,
+            "completion_tokens": 70,
+            "total_tokens": 2313
+          },
+          {
+            "prompt_tokens": 2966,
+            "completion_tokens": 81,
+            "total_tokens": 3047
+          }
+        ]
+      },
+      "citation_validity": {
+        "total": 1,
+        "valid": 1,
+        "rate": 1.0,
+        "items": [
+          {
+            "raw": "[chunk_id:11]",
+            "valid": true,
+            "reason": null,
+            "chunk_id": 11,
+            "chunk_key": null,
+            "source_file": null,
+            "ref_index": null
+          }
+        ]
+      },
+      "citation_support": {
+        "total": 1,
+        "supported": 0,
+        "rate": 0.0,
+        "items": [
+          {
+            "raw": "[chunk_id:11]",
+            "supported": false,
+            "applicable": true,
+            "reasons": [
+              "token coverage 0.16 < 0.5"
+            ],
+            "chunk_id": 11,
+            "numbers": [],
+            "token_coverage": 0.15789473684210525,
+            "content_token_count": 38
+          }
+        ]
+      },
+      "retrieved_knowledge_count": 3
+    },
+    {
+      "id": "holdout_unanswerable_junction_temperature",
+      "category": "unanswerable",
+      "question": "资料里有没有说明实验1 的 IQ 准确率偏低是由激光器结温升高引起的？",
+      "expected_tools": [
+        "search_research_knowledge"
+      ],
+      "actual_tools": [
+        "find_experiment_by_id",
+        "search_research_knowledge"
+      ],
+      "tool_statuses": [
+        "ok",
+        "ok"
+      ],
+      "tool_errors": 0,
+      "matched_calls": 1,
+      "precision": 0.5,
+      "recall": 1.0,
+      "exact_sequence": false,
+      "status": "completed",
+      "error_type": null,
+      "error": null,
+      "answer": "检索返回的三个知识块（chunk_id: 9, 52, 12）均未提及**激光器结温**，也未将 **IQ 准确率偏低**与**结温升高**建立任何因果联系：\n\n- chunk_id: 9 仅说明 IQ 读出基于复光场 $ a = I + jQ $，定义了 I 和 Q 的数学来源，未涉及温度或性能下降原因；  \n- chunk_id: 52 讨论了 IQ vs Intensity 的比较目标（是否提升计算能力）及可能归因方向（维度、相位、统计特征），但**未提及温度效应**；  \n- chunk_id: 12 再次强调研究问题是“IQ 是否比 Intensity 性能更好”，属目标陈述，无机制解释。\n\n综上，**当前科研知识库中没有任何资料说明实验1的IQ准确率偏低是由激光器结温升高引起的**。\n\n此外，实验1的原始记录（ID=1）中也**完全未出现“结温”“temperature”“heat”“thermal”等关键词**，无法从数据侧佐证该假设。\n\n✅ 结论：  \n**资料里没有说明实验1的IQ准确率偏低是由激光器结温升高引起的。**  \n当前资料不足以确定该现象的原因。\n\n🔍 下一步建议验证方向（需实验证据支持）：  \n- 在相同 KF/KINJ 条件下，主动调控激光器散热条件（如改变热电制冷器电流），监测结温（需红外测温或电压法标定）与 IQ 准确率的同步变化；  \n- 对比同一组物理参数下、不同结温稳态时的 $ a(t) = I(t) + jQ(t) $ 时序统计特性（如 I/Q 相关性、包络波动、相位噪声功率谱），检验结温是否显著劣化 IQ 信号质量。\n\n是否需要我协助设计该验证实验的参数扫描范围或数据采集方案？",
+      "answer_ok": false,
+      "answer_problems": [
+        "forbidden keyword: 显著"
+      ],
+      "success": false,
+      "failure_reasons": [
+        "wrong_answer"
+      ],
+      "latency_ms": 25465.03,
+      "rounds": 3,
+      "task_id": "1795be92cfb945eca9f127a8a7dc5686",
+      "split": "holdout",
+      "usage": {
+        "prompt_tokens": 7700,
+        "completion_tokens": 877,
+        "total_tokens": 8577,
+        "usage_complete": true,
+        "model_rounds": 3,
+        "usage_recorded_rounds": 3,
+        "cost": null,
+        "rounds": [
+          {
+            "prompt_tokens": 1997,
+            "completion_tokens": 164,
+            "total_tokens": 2161
+          },
+          {
+            "prompt_tokens": 2362,
+            "completion_tokens": 279,
+            "total_tokens": 2641
+          },
+          {
+            "prompt_tokens": 3341,
+            "completion_tokens": 434,
+            "total_tokens": 3775
+          }
+        ]
+      },
+      "citation_validity": {
+        "total": 0,
+        "valid": 0,
+        "rate": null,
+        "items": []
+      },
+      "citation_support": {
+        "total": 0,
+        "supported": 0,
+        "rate": null,
+        "items": []
+      },
+      "retrieved_knowledge_count": 3
+    },
+    {
+      "id": "holdout_results_mnist_masked_nv70_i",
+      "category": "results_query",
+      "question": "MNIST 在 Nv=70、theta=250ps、masked 条件下，I 读出的准确率是多少？",
+      "expected_tools": [
+        "query_experiment_results"
+      ],
+      "actual_tools": [
+        "query_experiment_results"
+      ],
+      "tool_statuses": [
+        "ok"
+      ],
+      "tool_errors": 0,
+      "matched_calls": 1,
+      "precision": 1.0,
+      "recall": 1.0,
+      "exact_sequence": true,
+      "status": "completed",
+      "error_type": null,
+      "error": null,
+      "answer": "在 MNIST 任务中，Nv=70、theta=250 ps、masked 条件下，I 读出的准确率为 **91.64%**。",
+      "answer_ok": true,
+      "answer_problems": [],
+      "success": true,
+      "failure_reasons": [],
+      "latency_ms": 5717.47,
+      "rounds": 2,
+      "task_id": "2c75c5316a2d46ccb798a80de9588782",
+      "split": "holdout",
+      "usage": {
+        "prompt_tokens": 4214,
+        "completion_tokens": 126,
+        "total_tokens": 4340,
+        "usage_complete": true,
+        "model_rounds": 2,
+        "usage_recorded_rounds": 2,
+        "cost": null,
+        "rounds": [
+          {
+            "prompt_tokens": 2007,
+            "completion_tokens": 84,
+            "total_tokens": 2091
+          },
+          {
+            "prompt_tokens": 2207,
+            "completion_tokens": 42,
+            "total_tokens": 2249
+          }
+        ]
+      },
+      "citation_validity": {
+        "total": 0,
+        "valid": 0,
+        "rate": null,
+        "items": []
+      },
+      "citation_support": {
+        "total": 0,
+        "supported": 0,
+        "rate": null,
+        "items": []
+      },
+      "retrieved_knowledge_count": 0
+    }
+  ],
+  "run_config": {
+    "mode": "live",
+    "cases_path": "data/agent_eval_cases.json",
+    "cases_sha256": "171144f91f204ac97b03410529f7971e9e170f3c60b81f22e87911f6a7e842d2",
+    "case_count": 15,
+    "case_ids": [
+      "single_tool_by_id",
+      "single_tool_by_params",
+      "knowledge_lookup",
+      "multi_tool_ordered",
+      "nonexistent_experiment",
+      "holdout_results_compare_iq_mnist_direct",
+      "holdout_results_santafe_query_clean",
+      "holdout_results_best_mnist_direct",
+      "holdout_results_missing_santafe_nv",
+      "holdout_experiment_by_id_acc_p",
+      "holdout_experiment_by_params_acc_i",
+      "holdout_knowledge_virtual_node_interval",
+      "holdout_multi_tool_acc_p_and_intensity",
+      "holdout_unanswerable_junction_temperature",
+      "holdout_results_mnist_masked_nv70_i"
+    ],
+    "splits": {
+      "tune": [
+        "single_tool_by_id",
+        "single_tool_by_params",
+        "knowledge_lookup",
+        "multi_tool_ordered",
+        "nonexistent_experiment"
+      ],
+      "holdout": [
+        "holdout_results_compare_iq_mnist_direct",
+        "holdout_results_santafe_query_clean",
+        "holdout_results_best_mnist_direct",
+        "holdout_results_missing_santafe_nv",
+        "holdout_experiment_by_id_acc_p",
+        "holdout_experiment_by_params_acc_i",
+        "holdout_knowledge_virtual_node_interval",
+        "holdout_multi_tool_acc_p_and_intensity",
+        "holdout_unanswerable_junction_temperature",
+        "holdout_results_mnist_masked_nv70_i"
+      ],
+      "unspecified": []
+    },
+    "prompt_version": "researchpilot-system-2.1",
+    "prompt_sha256": "f2eb9133a926c8f889a81a5e5a366c4b621bc5dfee612086f6ff3b9f69d2502f",
+    "tools_sha256": "8cbe65748f28503fb8e4e834b0331b8f974973f88bc94d56c26f138d71963f62",
+    "model": "qwen-plus",
+    "model_parameters": {
+      "agent_max_rounds": 5
+    },
+    "python_version": "3.13.14",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "git_commit": "108fca14eebcbc62cf5e2f78a88c96825dc8467f",
+    "git_dirty": true,
+    "variant_label": "baseline_r2",
+    "requested_splits": [
+      "tune",
+      "holdout"
+    ]
+  }
+}
