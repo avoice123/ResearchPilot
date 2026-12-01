@@ -2,19 +2,25 @@
 """Hybrid vs Hybrid + Reranker 对照与降级：全部用可注入的假 Reranker，不打真实 API。"""
 import json
 
+import httpx
 import pytest
 
 import rerank as rerank_mod
 import tools
 from agent_trace import TraceLogger
 from config import (
+    DEFAULT_RAG_RERANK_BACKOFF_SECONDS,
     DEFAULT_RAG_RERANK_ENABLED,
+    DEFAULT_RAG_RERANK_MAX_RETRIES,
     DEFAULT_RAG_RERANK_MODEL,
     DEFAULT_RAG_RERANK_ON_ERROR,
     get_settings,
 )
 from evaluate_agent import ScriptedClient
-from rerank import RerankError, call_dashscope_rerank, parse_rerank_response
+from rerank import (
+    RerankError, call_dashscope_rerank, get_last_rerank_call_stats,
+    is_transient_rerank_error, parse_rerank_response,
+)
 from tools import _tool_search_knowledge, search_research_knowledge
 
 
@@ -49,6 +55,10 @@ def test_rerank_default_is_disabled(monkeypatch):
     assert settings.rag_rerank_enabled is False
     assert settings.rag_rerank_model == DEFAULT_RAG_RERANK_MODEL == "qwen3-rerank"
     assert settings.rag_rerank_on_error == DEFAULT_RAG_RERANK_ON_ERROR == "fallback"
+    assert DEFAULT_RAG_RERANK_MAX_RETRIES == 2
+    assert DEFAULT_RAG_RERANK_BACKOFF_SECONDS == 0.5
+    assert settings.rag_rerank_max_retries == 2
+    assert settings.rag_rerank_backoff_seconds == 0.5
 
 
 def test_invalid_rerank_on_error_raises(monkeypatch):
@@ -213,3 +223,118 @@ def test_agent_tool_keeps_list_interface_when_rerank_enabled(tmp_path, monkeypat
     payload = json.loads(result["trace"][0]["result_preview"])
     assert isinstance(payload, list)
     assert payload[0][0] == "h0"
+
+
+def test_call_dashscope_rerank_retries_transient_then_succeeds():
+    """第一次 SSL/协议类错误后重试成功；不打真实网络。"""
+    calls = {"n": 0}
+    delays = []
+
+    def flaky_post(url, json, headers, timeout):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            raise httpx.RemoteProtocolError("Server disconnected without sending a response.")
+        if calls["n"] == 2:
+            raise httpx.ConnectError("[SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol")
+        return {
+            "output": {"results": [{"index": 0, "relevance_score": 0.9}]},
+            "usage": {"total_tokens": 7},
+        }
+
+    ranked, tokens = call_dashscope_rerank(
+        "q", ["a"], top_n=1, api_key="sk-test-not-a-real-key",
+        url="https://example.invalid/rerank", model="qwen3-rerank",
+        timeout_seconds=3, http_post=flaky_post, max_retries=2, backoff_seconds=0.5,
+        sleep_fn=delays.append,
+    )
+    assert calls["n"] == 3
+    assert delays == [0.5, 1.0]
+    assert ranked == [(0, 0.9)] and tokens == 7
+    stats = get_last_rerank_call_stats()
+    assert stats["attempts"] == 3 and stats["retries"] == 2
+    assert stats["retry_exhausted"] is False
+
+
+def test_call_dashscope_rerank_exhausted_retries_raises_and_records_stats():
+    calls = {"n": 0}
+    delays = []
+
+    def always_ssl(url, json, headers, timeout):
+        calls["n"] += 1
+        raise httpx.ConnectError("[SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol")
+
+    with pytest.raises(RerankError, match="ConnectError"):
+        call_dashscope_rerank(
+            "q", ["a"], top_n=1, api_key="sk-test-not-a-real-key",
+            url="https://example.invalid/rerank",
+            http_post=always_ssl, max_retries=2, backoff_seconds=0.25,
+            sleep_fn=delays.append,
+        )
+    assert calls["n"] == 3
+    assert delays == [0.25, 0.5]
+    stats = get_last_rerank_call_stats()
+    assert stats["attempts"] == 3 and stats["retries"] == 2
+    assert stats["retry_exhausted"] is True
+
+
+def test_call_dashscope_rerank_does_not_retry_http_400_or_parse_error():
+    calls = {"n": 0}
+    delays = []
+
+    def bad_request(url, json, headers, timeout):
+        calls["n"] += 1
+        request = httpx.Request("POST", url)
+        response = httpx.Response(400, request=request, text="bad request")
+        raise httpx.HTTPStatusError("bad request", request=request, response=response)
+
+    with pytest.raises(RerankError, match="HTTP 400"):
+        call_dashscope_rerank(
+            "q", ["a"], api_key="sk-test-not-a-real-key",
+            url="https://example.invalid/rerank",
+            http_post=bad_request, max_retries=3, backoff_seconds=1,
+            sleep_fn=delays.append,
+        )
+    assert calls["n"] == 1 and delays == []
+
+    def bad_payload(url, json, headers, timeout):
+        calls["n"] += 1
+        return {"output": {}}
+
+    with pytest.raises(RerankError, match="缺少 results"):
+        call_dashscope_rerank(
+            "q", ["a"], api_key="sk-test-not-a-real-key",
+            url="https://example.invalid/rerank",
+            http_post=bad_payload, max_retries=3, backoff_seconds=1,
+            sleep_fn=delays.append,
+        )
+    assert calls["n"] == 2 and delays == []
+
+
+def test_search_fallback_after_exhausted_retries_records_counts():
+    import rerank as rerank_mod
+
+    def always_ssl(url, json, headers, timeout):
+        raise httpx.ConnectError("[SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol")
+
+    def rerank_fn(query, documents, top_n=None, **kwargs):
+        return call_dashscope_rerank(
+            query, documents, top_n=top_n, api_key="sk-test-not-a-real-key",
+            url="https://example.invalid/rerank", http_post=always_ssl,
+            max_retries=2, backoff_seconds=0, sleep_fn=lambda _d: None,
+        )
+
+    hybrid = search_research_knowledge(
+        QUESTION, INDEX, top_k=2, method="hybrid", query_vector=[1.0, 0.0], rerank=False,
+    )
+    fallback, meta = search_research_knowledge(
+        QUESTION, INDEX, top_k=2, method="hybrid", query_vector=[1.0, 0.0],
+        rerank=True, rerank_fn=rerank_fn, on_error="fallback", return_metadata=True,
+    )
+    assert _ids(fallback) == _ids(hybrid)
+    assert meta["rerank_applied"] is False
+    assert meta["fallback_to"] == "hybrid"
+    assert meta["rerank_retries"] == 2
+    assert meta["rerank_attempts"] == 3
+    assert "ConnectError" in (meta["fallback_reason"] or "")
+    assert is_transient_rerank_error(httpx.RemoteProtocolError("disconnected"))
+

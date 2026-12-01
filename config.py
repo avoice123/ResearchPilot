@@ -41,6 +41,9 @@ DEFAULT_RAG_RERANK_MODEL = "qwen3-rerank"
 DEFAULT_RAG_RERANK_URL = "https://dashscope.aliyuncs.com/api/v1/services/rerank/text-rerank/text-rerank"
 DEFAULT_RAG_RERANK_ON_ERROR = "fallback"
 DEFAULT_RAG_RERANK_TIMEOUT_SECONDS = 30.0
+# 瞬态网络错误的重试次数（不含首次尝试）。默认 2 次重试，共最多 3 次尝试；耗尽后仍降级。不改变默认关闭。
+DEFAULT_RAG_RERANK_MAX_RETRIES = 2
+DEFAULT_RAG_RERANK_BACKOFF_SECONDS = 0.5
 RAG_RERANK_ON_ERRORS = ("fallback", "raise")
 
 # 可选 Mem0 长期记忆：默认关闭。它从对话抽出值得记住的事实并在相关问题时取回，
@@ -96,6 +99,26 @@ def _float_env(name: str, default: float) -> float:
     return value
 
 
+def _non_negative_int_env(name: str, default: int) -> int:
+    value = _int_env(name, default)
+    if value < 0:
+        raise ValueError(f"环境变量 {name} 必须是非负整数，当前值为 {value!r}")
+    return value
+
+
+def _non_negative_float_env(name: str, default: float) -> float:
+    raw = os.getenv(name)
+    if raw is None or raw.strip() == "":
+        return default
+    try:
+        value = float(raw)
+    except ValueError as exc:
+        raise ValueError(f"环境变量 {name} 必须是数字，当前值为 {raw!r}") from exc
+    if value < 0:
+        raise ValueError(f"环境变量 {name} 必须是非负数，当前值为 {value!r}")
+    return value
+
+
 
 def _unit_interval_env(name: str, default: float) -> float:
     raw = os.getenv(name)
@@ -129,6 +152,8 @@ class Settings:
     rag_rerank_url: str
     rag_rerank_on_error: str
     rag_rerank_timeout_seconds: float
+    rag_rerank_max_retries: int
+    rag_rerank_backoff_seconds: float
     agent_max_rounds: int
     trace_enabled: bool
     trace_log_path: str
@@ -173,6 +198,10 @@ def get_settings() -> Settings:
         rag_rerank_url=os.getenv("RAG_RERANK_URL", DEFAULT_RAG_RERANK_URL).strip() or DEFAULT_RAG_RERANK_URL,
         rag_rerank_on_error=_choice_env("RAG_RERANK_ON_ERROR", DEFAULT_RAG_RERANK_ON_ERROR, RAG_RERANK_ON_ERRORS),
         rag_rerank_timeout_seconds=_float_env("RAG_RERANK_TIMEOUT_SECONDS", DEFAULT_RAG_RERANK_TIMEOUT_SECONDS),
+        rag_rerank_max_retries=_non_negative_int_env("RAG_RERANK_MAX_RETRIES", DEFAULT_RAG_RERANK_MAX_RETRIES),
+        rag_rerank_backoff_seconds=_non_negative_float_env(
+            "RAG_RERANK_BACKOFF_SECONDS", DEFAULT_RAG_RERANK_BACKOFF_SECONDS
+        ),
         agent_max_rounds=_int_env("AGENT_MAX_ROUNDS", 5),
         trace_enabled=_bool_env("TRACE_ENABLED", True),
         trace_log_path=os.getenv("TRACE_LOG_PATH", "./logs/agent_trace.jsonl"),

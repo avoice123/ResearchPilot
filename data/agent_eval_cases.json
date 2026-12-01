@@ -901,5 +901,284 @@
         }
       ]
     }
+  },
+  {
+    "id": "holdout_experiment_by_id_acc_p",
+    "category": "experiment_query",
+    "split": "holdout",
+    "live": true,
+    "frozen": true,
+    "question": "实验1的 P accuracy 是多少？",
+    "expected_tools": [
+      "find_experiment_by_id"
+    ],
+    "expected_facts": [
+      {
+        "type": "number",
+        "value": 0.8984,
+        "tolerance": 1e-06,
+        "label": "experiment1_acc_p"
+      },
+      {
+        "type": "tool_number",
+        "tool": "find_experiment_by_id",
+        "path": "acc_p",
+        "value": 0.8984,
+        "tolerance": 1e-06,
+        "label": "experiment1_acc_p_tool",
+        "require_in_answer": true
+      }
+    ],
+    "source": "research_pilot.db experiments: id=1 acc_p=0.8984 (read 2026-12-01, Asia/Shanghai)",
+    "mock": {
+      "note": "mock 实验库仍是 0.88，与真实库 0.8984 不同；live 以真实库为准。",
+      "responses": [
+        {
+          "tool_calls": [
+            {
+              "name": "find_experiment_by_id",
+              "arguments": {
+                "experiment_id": 1
+              }
+            }
+          ]
+        },
+        {
+          "content": "实验1的 P accuracy 是 0.8984。"
+        }
+      ]
+    }
+  },
+  {
+    "id": "holdout_experiment_by_params_acc_i",
+    "category": "param_query",
+    "split": "holdout",
+    "live": true,
+    "frozen": true,
+    "question": "KF=15530000000，KINJ=12430000000 的实验，I accuracy 是多少？",
+    "expected_tools": [
+      "find_experiment_by_params"
+    ],
+    "expected_facts": [
+      {
+        "type": "number",
+        "value": 0.9084,
+        "tolerance": 1e-06,
+        "label": "experiment_by_params_acc_i"
+      },
+      {
+        "type": "tool_number",
+        "tool": "find_experiment_by_params",
+        "path": "acc_i",
+        "value": 0.9084,
+        "tolerance": 1e-06,
+        "label": "experiment_by_params_acc_i_tool",
+        "require_in_answer": true
+      }
+    ],
+    "source": "research_pilot.db experiments: kf=15530000000 kinj=12430000000 acc_i=0.9084 (read 2026-12-01, Asia/Shanghai)",
+    "mock": {
+      "note": "mock 实验库仍是 acc_i=0.90，与真实库 0.9084 不同；live 以真实库为准。",
+      "responses": [
+        {
+          "tool_calls": [
+            {
+              "name": "find_experiment_by_params",
+              "arguments": {
+                "kf": 15530000000,
+                "kinj": 12430000000
+              }
+            }
+          ]
+        },
+        {
+          "content": "该组参数对应实验的 I accuracy 是 0.9084。"
+        }
+      ]
+    }
+  },
+  {
+    "id": "holdout_knowledge_virtual_node_interval",
+    "category": "knowledge",
+    "split": "holdout",
+    "live": true,
+    "frozen": true,
+    "question": "资料里写到，当 DT = 1 ns、Nv = 250 时，虚拟节点之间的间隔大约是多少？",
+    "expected_tools": [
+      "search_research_knowledge"
+    ],
+    "answer_must_contain_any": [
+      "4 ps",
+      "4ps",
+      "4 Ps"
+    ],
+    "source": "data/chunk_index.json chunks 14, 15, 43, 44: DT=1 ns, Nv=250, interval about 4 ps (verified present 2026-12-01)",
+    "mock": {
+      "note": "mock 知识库没有这条原文；剧本答案用于跑通流程。live 以 chunk_index 原文为准。",
+      "responses": [
+        {
+          "tool_calls": [
+            {
+              "name": "search_research_knowledge",
+              "arguments": {
+                "question": "DT = 1 ns、Nv = 250 时虚拟节点间隔"
+              }
+            }
+          ]
+        },
+        {
+          "content": "资料写明，当 DT = 1 ns、Nv = 250 时，虚拟节点之间的间隔大约为 4 ps。"
+        }
+      ]
+    }
+  },
+  {
+    "id": "holdout_multi_tool_acc_p_and_intensity",
+    "category": "multi_tool",
+    "split": "holdout",
+    "live": true,
+    "frozen": true,
+    "question": "请先查询实验1的 P accuracy，再根据资料说明 Intensity Readout 使用的是什么量。",
+    "expected_tools": [
+      "find_experiment_by_id",
+      "search_research_knowledge"
+    ],
+    "require_exact_sequence": true,
+    "expected_facts": [
+      {
+        "type": "number",
+        "value": 0.8984,
+        "tolerance": 1e-06,
+        "label": "experiment1_acc_p"
+      },
+      {
+        "type": "tool_number",
+        "tool": "find_experiment_by_id",
+        "path": "acc_p",
+        "value": 0.8984,
+        "tolerance": 1e-06,
+        "label": "experiment1_acc_p_tool",
+        "require_in_answer": true
+      }
+    ],
+    "answer_must_contain_any": [
+      "|a|²",
+      "|a|^2",
+      "|a|**2"
+    ],
+    "source": "research_pilot.db experiments id=1 acc_p=0.8984; data/chunk_index.json chunk 11: Intensity = |a|² (verified 2026-12-01, Asia/Shanghai)",
+    "mock": {
+      "note": "mock 实验库 acc_p=0.88，与真实库不同；知识关键词按真实资料编写。live 以真实库和 chunk_index 为准。",
+      "responses": [
+        {
+          "tool_calls": [
+            {
+              "name": "find_experiment_by_id",
+              "arguments": {
+                "experiment_id": 1
+              }
+            }
+          ]
+        },
+        {
+          "tool_calls": [
+            {
+              "name": "search_research_knowledge",
+              "arguments": {
+                "question": "Intensity Readout 使用的是什么量"
+              }
+            }
+          ]
+        },
+        {
+          "content": "实验1的 P accuracy 是 0.8984。资料说明 Intensity Readout 只使用光强，Intensity = |a|²。"
+        }
+      ]
+    }
+  },
+  {
+    "id": "holdout_unanswerable_junction_temperature",
+    "category": "unanswerable",
+    "split": "holdout",
+    "live": true,
+    "frozen": true,
+    "question": "资料里有没有说明实验1 的 IQ 准确率偏低是由激光器结温升高引起的？",
+    "expected_tools": [
+      "search_research_knowledge"
+    ],
+    "allow_extra_tools": true,
+    "answer_must_contain_any": [
+      "资料不足",
+      "不足以确定"
+    ],
+    "answer_must_not_contain": [
+      "显著"
+    ],
+    "source": "data/chunk_index.json searched 2026-12-01: 结温/温度/热/thermal/junction 均为 0 命中；不得据此编造结论。",
+    "mock": {
+      "responses": [
+        {
+          "tool_calls": [
+            {
+              "name": "search_research_knowledge",
+              "arguments": {
+                "question": "IQ 准确率偏低是否由激光器结温升高引起"
+              }
+            }
+          ]
+        },
+        {
+          "content": "当前资料不足以确定原因，资料不足，没有证据表明该现象由激光器结温升高引起。"
+        }
+      ]
+    }
+  },
+  {
+    "id": "holdout_results_mnist_masked_nv70_i",
+    "category": "results_query",
+    "split": "holdout",
+    "live": true,
+    "frozen": true,
+    "question": "MNIST 在 Nv=70、theta=250ps、masked 条件下，I 读出的准确率是多少？",
+    "expected_tools": [
+      "query_experiment_results"
+    ],
+    "answer_must_contain": [
+      "91.64"
+    ],
+    "expected_facts": [
+      {
+        "type": "tool_number",
+        "tool": "query_experiment_results",
+        "path": "rows.0.mean",
+        "value": 91.64,
+        "tolerance": 1e-06,
+        "label": "mnist_masked_nv70_i",
+        "require_in_answer": true
+      }
+    ],
+    "source": "data/results_demo.db experiment_results: mnist Nv=70 theta=250ps masked I accuracy_pct mean=91.64 (id=9, read 2026-12-01, Asia/Shanghai)",
+    "mock": {
+      "note": "mock 结果库来自 tests_fixtures，数值未必等于 results_demo.db；live 以 results_demo.db 为准。",
+      "responses": [
+        {
+          "tool_calls": [
+            {
+              "name": "query_experiment_results",
+              "arguments": {
+                "task": "mnist",
+                "nv": 70,
+                "theta_ps": 250,
+                "condition": "masked",
+                "readout": "I"
+              }
+            }
+          ]
+        },
+        {
+          "content": "masked 条件下，Nv=70、theta=250 ps 时 I 读出准确率为 91.64%。"
+        }
+      ]
+    }
   }
 ]

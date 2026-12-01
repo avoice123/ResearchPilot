@@ -1,0 +1,72 @@
+{
+  "frozen": true,
+  "frozen_at": "2026-12-01T17:47:25+08:00",
+  "timezone": "Asia/Shanghai",
+  "cases_path": "data/agent_eval_cases.json",
+  "cases_sha256": "171144f91f204ac97b03410529f7971e9e170f3c60b81f22e87911f6a7e842d2",
+  "total_cases": 30,
+  "tune_count": 5,
+  "tune_ids": [
+    "single_tool_by_id",
+    "single_tool_by_params",
+    "knowledge_lookup",
+    "multi_tool_ordered",
+    "nonexistent_experiment"
+  ],
+  "holdout_count": 10,
+  "holdout_ids": [
+    "holdout_results_compare_iq_mnist_direct",
+    "holdout_results_santafe_query_clean",
+    "holdout_results_best_mnist_direct",
+    "holdout_results_missing_santafe_nv",
+    "holdout_experiment_by_id_acc_p",
+    "holdout_experiment_by_params_acc_i",
+    "holdout_knowledge_virtual_node_interval",
+    "holdout_multi_tool_acc_p_and_intensity",
+    "holdout_unanswerable_junction_temperature",
+    "holdout_results_mnist_masked_nv70_i"
+  ],
+  "unspecified_count": 15,
+  "unspecified_ids": [
+    "wrong_tool_order",
+    "no_tool_greeting",
+    "bad_arguments_then_retry",
+    "bad_argument_type",
+    "tool_exception",
+    "unanswerable",
+    "unnecessary_extra_call",
+    "multi_turn_followup",
+    "wrong_final_answer",
+    "model_request_failure",
+    "max_rounds_loop",
+    "results_compare_iq_mnist",
+    "results_santafe_query",
+    "results_best_mnist",
+    "results_missing_params"
+  ],
+  "new_holdout_ids": [
+    "holdout_experiment_by_id_acc_p",
+    "holdout_experiment_by_params_acc_i",
+    "holdout_knowledge_virtual_node_interval",
+    "holdout_multi_tool_acc_p_and_intensity",
+    "holdout_unanswerable_junction_temperature",
+    "holdout_results_mnist_masked_nv70_i"
+  ],
+  "kept_existing_holdout_ids": [
+    "holdout_results_compare_iq_mnist_direct",
+    "holdout_results_santafe_query_clean",
+    "holdout_results_best_mnist_direct",
+    "holdout_results_missing_santafe_nv"
+  ],
+  "rule": "本题集的 holdout 已冻结。之后不得根据任何评测结果改 holdout 题目或标准答案，也不得为了贴合 holdout 去改 prompt。已有题目的标准答案未被改动。",
+  "sources": {
+    "experiments": "research_pilot.db",
+    "results": "data/results_demo.db",
+    "knowledge": "data/chunk_index.json"
+  },
+  "notes": [
+    "新 holdout 标准答案分别来自本机真实实验库、结果库或知识库，不是编造数字。",
+    "research_pilot.db 中目前只有实验1：acc_i=0.9084, acc_iq=0.8974, acc_p=0.8984。",
+    "mock 实验库/结果库与真实库不完全相同，因此部分新 holdout 在 mock 下可能失败；live 以真实库为准。"
+  ]
+}

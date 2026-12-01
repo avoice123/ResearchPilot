@@ -1,10 +1,16 @@
 # -*- coding: utf-8 -*-
 """RAG 对照与独立 holdout：离线 mock，不调用 Embedding / Qwen / Rerank API。"""
+import hashlib
+import json
+
 import pytest
+
+import hashlib
+import json
 
 from evaluate_rag import (
     COMPARE_METHODS, METHODS, evaluate_methods, load_rag_cases, resolve_rag_split,
-    run_method, summarize_by_split, validate_cases, write_report,
+    run_method, summarize_by_split, summarize_reliability, validate_cases, write_report,
 )
 from rag import load_chunk_index
 
@@ -92,13 +98,15 @@ def test_hybrid_rerank_runs_with_injected_fn_and_split_metrics(tmp_path):
     rerank_ids = next(d["retrieved_ids"] for d in details if d["method"] == "hybrid_rerank" and d["id"] == "ex1")
     assert hybrid_ids != rerank_ids
     summary = summarize_by_split(details, cases, ks=(1, 2))
-    assert summary["n_by_split"] == {"existing": 1, "holdout": 1}
+    assert summary["n_by_split"]["existing"] == 1
+    assert summary["n_by_split"]["holdout"] == 1
+    assert summary["n_by_split"].get("dev", 0) == 0
     assert summary["results_by_split"]["hybrid_rerank"]["holdout"]["@1"]["hit"] in {0.0, 1.0}
     json_path, md_path = write_report(
         results, details, tmp_path,
         skipped=evaluate_methods.last_skipped,
         split_summary=summary,
-        run_info={"n_total": 2, "n_existing": 1, "n_holdout": 1,
+        run_info={"n_total": 2, "n_existing": 1, "n_dev": 0, "n_holdout": 1,
                   "used_real_embedding": False, "used_real_rerank": False},
     )
     text = md_path.read_text(encoding="utf-8")
@@ -116,3 +124,89 @@ def test_run_method_hybrid_rerank_requires_explicit_enablement(monkeypatch):
     index = [("a", 0, [1.0, 0.0])]
     with pytest.raises(RuntimeError, match="skipped"):
         run_method("hybrid_rerank", "a", index, 1, query_vector=[1.0, 0.0])
+
+
+EXISTING_CASES_SHA256 = "4f073daf7feb09a85cf5f9c38535e46cb49976d737ff1aea9e4ae9ecc8521eeb"
+HOLDOUT_CASES_SHA256 = "a027aba3e8dcdd4decf9762e213990c1523c1ca9dbbbeb434aee528660f1f49f"
+DEV_IDS = {
+    "dev_intensity_formula_dim",
+    "dev_quadratic_cross_delay_formula",
+    "dev_lambda_train_val_test",
+    "dev_xf_scan_step_nmse",
+    "dev_mnist_purpose_folds",
+    "dev_theta_steps_formula",
+    "dev_h1_initial_conditions",
+    "dev_dfb_rc_rs_mod",
+    "dev_what_is_trained",
+    "dev_short_delay_structure_doubt",
+}
+
+
+def _canon(cases):
+    return json.dumps(cases, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
+
+
+def test_dev_cases_added_without_changing_existing_or_holdout():
+    cases = load_rag_cases()
+    existing = [c for c in cases if resolve_rag_split(c) == "existing"]
+    dev = [c for c in cases if resolve_rag_split(c) == "dev"]
+    holdout = [c for c in cases if resolve_rag_split(c) == "holdout"]
+    assert len(existing) == 12
+    assert 8 <= len(dev) <= 10
+    assert len(holdout) == 8
+    assert {c["id"] for c in existing} == EXISTING_IDS
+    assert {c["id"] for c in dev} == DEV_IDS
+    assert all(c["id"].startswith("dev_") for c in dev)
+    assert all(c["split"] == "dev" for c in dev)
+    assert not any(c["id"].startswith("holdout_") for c in dev)
+    assert hashlib.sha256(_canon(existing).encode("utf-8")).hexdigest() == EXISTING_CASES_SHA256
+    assert hashlib.sha256(_canon(holdout).encode("utf-8")).hexdigest() == HOLDOUT_CASES_SHA256
+
+
+def test_report_includes_fallback_and_retry_counts(tmp_path):
+    index = [
+        ("证据一 在这里", 0, [0.0, 1.0]),
+        ("无关内容", 1, [1.0, 0.0]),
+    ]
+    cases = [
+        {"id": "ex1", "split": "existing", "question": "证据一", "gold_evidence": ["证据一"]},
+        {"id": "dev_x", "split": "dev", "question": "证据一", "gold_evidence": ["证据一"]},
+    ]
+    calls = {"n": 0}
+
+    def sometimes_fail(query, documents, top_n=None, **kwargs):
+        from rerank import RerankError, _record_rerank_call_stats
+        calls["n"] += 1
+        if calls["n"] == 1:
+            _record_rerank_call_stats(attempts=3, retries=2, retry_exhausted=True)
+            raise RerankError("ConnectError: [SSL: UNEXPECTED_EOF_WHILE_READING]")
+        return [(0, 0.9), (1, 0.1)], 4
+
+    results, details = evaluate_methods(
+        cases, index, ks=(1,), methods=COMPARE_METHODS, query_vectors={"证据一": [0.0, 1.0]},
+        rerank_fn=sometimes_fail,
+    )
+    assert results["hybrid_rerank"] is not None
+    rel = summarize_reliability(details)
+    block = rel["by_method"]["hybrid_rerank"]
+    assert block["n"] == 2
+    assert block["fallback_count"] == 1
+    assert block["success_without_fallback"] == 1
+    assert block["retry_count_total"] >= 2
+    assert "hybrid" in (block["fallback_to"] or [])
+    json_path, md_path = write_report(
+        results, details, tmp_path,
+        skipped=evaluate_methods.last_skipped,
+        split_summary=summarize_by_split(details, cases, ks=(1,)),
+        run_info={"n_total": 2, "n_existing": 1, "n_dev": 1, "n_holdout": 0,
+                  "used_real_embedding": False, "used_real_rerank": False},
+        reliability=rel,
+    )
+    text = md_path.read_text(encoding="utf-8")
+    assert "降级次数" in text
+    assert "### dev（n=1）" in text
+    assert "existing n=1" in text
+    assert "ex1" in text
+    assert "降级到 hybrid" in text
+    assert "重试 2 次" in text
+

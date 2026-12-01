@@ -1,0 +1,21 @@
+{
+  "id": "candidate_tune_id_and_raw_numbers_v2",
+  "kind": "candidate",
+  "prompt_version": "candidate-tune-id-and-raw-numbers-v2",
+  "prompt_file": "experiments/configs/candidate_tune_id_and_raw_numbers_v2.prompt.txt",
+  "tool_schemas_file": "experiments/configs/candidate_tune_id_and_raw_numbers_v2.tools.json",
+  "authored_by": "human",
+  "source_failure_summary": "experiments/failure_summaries/live_20261201_baseline_tune.md",
+  "target_splits": [
+    "tune"
+  ],
+  "do_not_target_splits": [
+    "holdout"
+  ],
+  "rationale": "根据 2026-12-01 基线 3 轮 live 的调优集失败人工编写，不是根据 holdout 改写，也不是自动改生产代码。三轮 tune 均失败同一组题：single_tool_by_params 工具选对，但把 acc_* 小数改写成 90.84%/89.74%/89.84%，因而缺少关键词 0.9/0.89/0.88；multi_tool_ordered 把「实验1」误当成未定义参数，未调用 find_experiment_by_id（一轮甚至未调用任何工具），也未写出数值差。候选在 researchpilot-system-2.1 上增加：把「实验N」当作 experiment_id 立即查询；需要数据+解释时先查实验再检索；照抄工具返回的原始小数，不要改成百分比；比较时写出两个数值及其差值，资料不足时仍须逐字写「当前资料不足以确定原因」。借鉴了 candidate_quote_tool_numbers_v1 里「照抄原始数字、写出差值」的思路，但针对本轮新的主要失败补上了实验 ID 规则。未针对 holdout 失败改写。未改标准答案。本候选只供对照，不得自动采用。",
+  "tool_description_overrides": {
+    "find_experiment_by_id": "根据实验ID查询一个实验的数据。用户所说的「实验1」即 experiment_id=1，「实验N」即 experiment_id=N，应直接调用，不要再向用户追问 ID。返回 kf、kinj、acc_i、acc_iq、acc_p 等字段。acc_* 是小数形式的准确率（例如 0.9084），回答时应按返回值原样引用，不要自行改成百分比。",
+    "find_experiment_by_params": "根据 KF 和 KINJ 查询实验数据。返回 kf、kinj、acc_i、acc_iq、acc_p 等字段。acc_* 是小数形式的准确率（例如 0.9084），回答三种 readout 准确率时按返回值原样列出，不要自行改成百分比。"
+  },
+  "notes": "人工审定。对照期间生产 SYSTEM_PROMPT 保持 researchpilot-system-2.1，不自动采用。"
+}

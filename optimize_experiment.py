@@ -4,7 +4,8 @@
 但不引入完整 Harness²，也不自动改生产 Prompt、工具描述或评测标准答案。
 
 默认 --mode mock，走 evaluate_agent 的既有评测，不调用真实 Qwen，不消耗 DashScope 额度。
-第一版拒绝 --mode live。mock 成功率不能写成 Qwen 准确率。
+只有显式传入 --mode live 才会调用真实模型。live 默认只跑 tune+holdout，不跑 unspecified。
+mock 成功率不能写成 Qwen 准确率。
 """
 from __future__ import annotations
 
@@ -23,7 +24,10 @@ from evaluate_agent import (
     collect_run_config,
     evaluate_agent as run_eval,
     load_cases,
+    make_live_runner,
     make_mock_runner,
+    resolve_requested_splits,
+    select_cases,
     sha256_file,
     sha256_json,
     sha256_text,
@@ -41,11 +45,11 @@ DEFAULT_CANDIDATE_CONFIG = DEFAULT_CONFIG_DIR / "candidate_quote_tool_numbers_v1
 PRODUCTION_PROMPT_VERSION = "researchpilot-system-2.1"
 SHANGHAI = timezone(timedelta(hours=8), name="Asia/Shanghai")
 
-ALLOWED_MODES = {"mock"}
+ALLOWED_MODES = {"mock", "live"}
 
 
 class LiveModeNotAuthorizedError(ValueError):
-    """第一版未授权真实模型对照。"""
+    """未以显式 --mode live 授权，或传入了未知模式。"""
 
 
 class AdoptionRejected(ValueError):
@@ -203,23 +207,37 @@ def load_experiment_config(path, *, default_tools=None) -> dict:
     }
 
 
-def ensure_mock_mode(mode: str) -> str:
-    if mode is None:
-        mode = "mock"
+def resolve_experiment_mode(mode: str | None) -> str:
+    """默认 mock；只有精确的 live 才会调用真实模型。"""
+    if mode is None or str(mode).strip() == "":
+        return "mock"
     mode = str(mode).strip().lower()
-    if mode != "mock":
-        raise LiveModeNotAuthorizedError(
-            "第一版优化实验只支持 --mode mock，未授权真实 Qwen / live 对照，"
-            "也不会为对照去调用 DashScope。如需 live，必须另行明确授权后再扩展。"
-        )
-    return mode
+    if mode == "mock":
+        return "mock"
+    if mode == "live":
+        return "live"
+    raise LiveModeNotAuthorizedError(
+        f"未知模式 {mode!r}。默认 mock；只有显式传入 --mode live 才会调用真实模型。"
+    )
+
+
+def ensure_mock_mode(mode: str) -> str:
+    """兼容旧测试名：非 mock 时，仅当精确为 live 才放行。"""
+    resolved = resolve_experiment_mode(mode)
+    if resolved == "mock":
+        return "mock"
+    if resolved == "live":
+        return "live"
+    raise LiveModeNotAuthorizedError("只有显式 --mode live 才会调用真实模型。")
 
 
 def build_experiment_runner(mode: str, trace_path=None, system_prompt=None, tool_schemas=None):
-    """只构建 mock runner；live 在进入这里之前就被拒绝。"""
-    ensure_mock_mode(mode)
-    logging.getLogger("tools").setLevel(logging.CRITICAL)
-    return make_mock_runner(trace_path, system_prompt=system_prompt, tool_schemas=tool_schemas)
+    """mock 走脚本化 runner；只有 mode=live 才构建真实模型 runner。"""
+    mode = resolve_experiment_mode(mode)
+    if mode == "mock":
+        logging.getLogger("tools").setLevel(logging.CRITICAL)
+        return make_mock_runner(trace_path, system_prompt=system_prompt, tool_schemas=tool_schemas)
+    return make_live_runner(system_prompt=system_prompt, tool_schemas=tool_schemas)
 
 
 def cases_fingerprint(cases_path) -> dict:
@@ -380,8 +398,13 @@ def write_experiment_report(
         "adopted": adopted,
         "adoption_status": "not_adopted",
         "disclaimer": (
-            "本次为 mock 对照，使用脚本化模型和假工具，衡量的是评测流程与 Agent Loop 在两个配置下的行为；"
-            "其中的成功率不是 Qwen 准确率，也不能写成质量提升。"
+            (
+                "本次为 mock 对照，使用脚本化模型和假工具，衡量的是评测流程与 Agent Loop 在两个配置下的行为；"
+                "其中的成功率不是 Qwen 准确率，也不能写成质量提升。"
+            ) if mode == "mock" else (
+                "本次为 live 对照，调用真实 Qwen；结果会随模型输出变化，不能把单次波动写成稳定提升。"
+            )
+        ) + (
             "调优集与留出集分开报告；不得根据 holdout 改候选或改标准答案。"
             "成本无法核实时记为 unknown，未估算。"
         ),
@@ -435,10 +458,15 @@ def write_experiment_report(
     lines = [
         f"# 可控优化实验报告（mode={mode}，{stamp}，Asia/Shanghai）",
         "",
-        "这是受控对照实验，不是自进化 Agent。第一版只用 mock 跑通「基线 vs 人工候选」流程。",
+        "这是受控对照实验，不是自进化 Agent。默认 mock；只有显式 --mode live 才会调用真实模型。",
         "",
-        "**重要说明：** mock 使用脚本化模型和假工具。下面的成功率、错误分类只反映评测流程与 Agent Loop，"
-        "**不是 Qwen 准确率，也不能写成质量提升。** 真实模型对照必须另行授权并显式使用 live（本模块第一版尚未开放）。",
+        (
+            "**重要说明：** mock 使用脚本化模型和假工具。下面的成功率、错误分类只反映评测流程与 Agent Loop，"
+            "**不是 Qwen 准确率，也不能写成质量提升。**"
+            if mode == "mock" else
+            "**重要说明：** 本次为 live 对照，调用真实 Qwen。结果会随模型输出变化；调优集与留出集必须分开报告，"
+            "不能把单次或波动范围内的差异写成稳定质量提升。"
+        ),
         "调优集（tune）与留出集（holdout）分开报告；候选若依据失败案例，只针对调优集失败原因编写。"
         "holdout 只用于报告，不根据 holdout 结果改候选或改标准答案。成本无法核实时记为 unknown，未做估算。",
         "",
@@ -498,8 +526,9 @@ def compare_experiments(
     versions_dir=DEFAULT_VERSIONS_DIR,
     registry_path=DEFAULT_REGISTRY_PATH,
     trace_path=None,
+    splits=None,
 ) -> dict:
-    mode = ensure_mock_mode(mode)
+    mode = resolve_experiment_mode(mode)
     cases_path = Path(cases_path)
     report_dir = Path(report_dir)
     versions_dir = Path(versions_dir)
@@ -507,6 +536,8 @@ def compare_experiments(
 
     before = cases_fingerprint(cases_path)
     cases = load_cases(cases_path)
+    requested_splits = resolve_requested_splits(mode, splits)
+    cases = select_cases(cases, mode=mode, splits=requested_splits)
     baseline_cfg = load_experiment_config(baseline_path)
     candidate_cfg = load_experiment_config(candidate_path)
     if "holdout" in (candidate_cfg.get("target_splits") or []):
@@ -654,19 +685,23 @@ def list_versions(registry_path=DEFAULT_REGISTRY_PATH) -> list[dict]:
 
 def main(argv=None) -> dict | list | None:
     parser = argparse.ArgumentParser(
-        description="ResearchPilot 可控优化实验（默认 mock；第一版不跑 live，不自动采用）"
+        description="ResearchPilot 可控优化实验（默认 mock；只有显式 --mode live 才调用真实模型，不自动采用）"
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
     cmp = sub.add_parser("compare", help="在固定测试集上对照 baseline 与候选（默认 mock）")
     cmp.add_argument("--baseline", default=str(DEFAULT_BASELINE_CONFIG))
     cmp.add_argument("--candidate", default=str(DEFAULT_CANDIDATE_CONFIG))
-    cmp.add_argument("--mode", default="mock", help="第一版只接受 mock；live 会被拒绝")
+    cmp.add_argument("--mode", default="mock", help="默认 mock。只有显式 --mode live 才会调用真实模型")
     cmp.add_argument("--cases", default=str(DEFAULT_CASES_PATH))
     cmp.add_argument("--report-dir", default=str(DEFAULT_REPORT_DIR))
     cmp.add_argument("--versions-dir", default=str(DEFAULT_VERSIONS_DIR))
     cmp.add_argument("--registry", default=str(DEFAULT_REGISTRY_PATH))
     cmp.add_argument("--trace-path", default=None)
+    cmp.add_argument(
+        "--splits", default=None,
+        help="逗号分隔的分组。mock 默认全部；live 默认 tune,holdout。传入 all 表示不按 split 过滤",
+    )
 
     adp = sub.add_parser("adopt", help="记录人工审核；第一版不会切换生产 Prompt")
     adp.add_argument("--candidate", required=True, help="候选配置文件或 versions 下的 version_id")
@@ -695,6 +730,7 @@ def main(argv=None) -> dict | list | None:
             versions_dir=args.versions_dir,
             registry_path=args.registry,
             trace_path=args.trace_path,
+            splits=args.splits,
         )
     if args.command == "adopt":
         record = adopt_candidate(

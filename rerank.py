@@ -3,10 +3,14 @@
 
 默认不启用、不发起网络请求。真实调用走官方 DashScope Text Rerank HTTP 接口，
 可注入 rerank_fn 以便测试，避免消耗模型额度或下载本地大模型。
+对 TLS / SSL UNEXPECTED_EOF / RemoteProtocolError 等瞬态网络错误会重试并退避；
+重试耗尽后仍抛出 RerankError，由调用方按 RAG_RERANK_ON_ERROR 降级。
 """
 from __future__ import annotations
 
 import logging
+import ssl
+import time
 from typing import Any, Callable, Sequence
 
 import httpx
@@ -19,12 +23,79 @@ logger = logging.getLogger(__name__)
 # https://help.aliyun.com/zh/model-studio/qwen3-rerank
 PUBLISHED_INPUT_PRICE_CNY_PER_MILLION_TOKENS_BEIJING = 0.5
 
+# 最近一次真实 HTTP 排序调用的重试统计；apply_rerank 会在每次调用前清零，避免测试注入函数读到旧值。
+_LAST_RERANK_CALL_STATS: dict[str, Any] = {
+    "attempts": 0,
+    "retries": 0,
+    "retry_exhausted": False,
+}
+
 
 class RerankError(RuntimeError):
     """Reranker 调用失败（网络、鉴权、响应格式等）。"""
 
 
 RerankFn = Callable[..., Any]
+
+
+def get_last_rerank_call_stats() -> dict[str, Any]:
+    """返回最近一次 call_dashscope_rerank / apply_rerank 记录的重试次数。"""
+    return dict(_LAST_RERANK_CALL_STATS)
+
+
+def reset_rerank_call_stats() -> dict[str, Any]:
+    global _LAST_RERANK_CALL_STATS
+    _LAST_RERANK_CALL_STATS = {
+        "attempts": 0,
+        "retries": 0,
+        "retry_exhausted": False,
+    }
+    return _LAST_RERANK_CALL_STATS
+
+
+def _record_rerank_call_stats(**fields: Any) -> dict[str, Any]:
+    global _LAST_RERANK_CALL_STATS
+    _LAST_RERANK_CALL_STATS = {**_LAST_RERANK_CALL_STATS, **fields}
+    return _LAST_RERANK_CALL_STATS
+
+
+def is_transient_rerank_error(exc: BaseException | None) -> bool:
+    """判断是否为可重试的瞬态网络 / 限流 / 服务端错误。鉴权失败和响应解析错误不重试。"""
+    if exc is None:
+        return False
+    if isinstance(exc, httpx.HTTPStatusError):
+        status = exc.response.status_code if exc.response is not None else 0
+        return status == 429 or status >= 500
+    if isinstance(exc, (
+        httpx.TimeoutException,
+        httpx.NetworkError,
+        httpx.RemoteProtocolError,
+        httpx.ProtocolError,
+        ssl.SSLError,
+        ConnectionError,
+        TimeoutError,
+        OSError,
+    )):
+        return True
+    cause = exc.__cause__ or exc.__context__
+    if cause is not None and cause is not exc and is_transient_rerank_error(cause):
+        return True
+    text = f"{type(exc).__name__}: {exc}".lower()
+    needles = (
+        "unexpected_eof",
+        "ssl",
+        "server disconnected",
+        "remoteprotocolerror",
+        "connecterror",
+        "readtimeout",
+        "connecttimeout",
+        "timeout",
+        "temporarily",
+        "connection reset",
+        "broken pipe",
+        "connection aborted",
+    )
+    return any(needle in text for needle in needles)
 
 
 def parse_rerank_response(payload: Any) -> tuple[list[tuple[int, float]], int | None]:
@@ -75,17 +146,30 @@ def call_dashscope_rerank(
     model: str | None = None,
     timeout_seconds: float | None = None,
     http_post=None,
+    max_retries: int | None = None,
+    backoff_seconds: float | None = None,
+    sleep_fn=None,
 ) -> tuple[list[tuple[int, float]], int | None]:
-    """调用官方 DashScope 文本排序 HTTP 接口。测试中请注入 http_post 或 rerank_fn，不要走这里打真实 API。"""
+    """调用官方 DashScope 文本排序 HTTP 接口。测试中请注入 http_post 或 rerank_fn，不要走这里打真实 API。
+
+    对瞬态网络错误按 max_retries 重试（默认 2 次，共最多 3 次尝试），退避为 backoff_seconds * 2**(attempt-1)。
+    重试次数写入 get_last_rerank_call_stats()。耗尽后仍抛 RerankError。
+    """
     settings = get_settings()
     api_key = api_key if api_key is not None else settings.dashscope_api_key
     if not api_key:
+        _record_rerank_call_stats(attempts=0, retries=0, retry_exhausted=False)
         raise RerankError("缺少 DASHSCOPE_API_KEY，无法调用 Reranker")
     url = url or settings.rag_rerank_url or DEFAULT_RAG_RERANK_URL
     model = model or settings.rag_rerank_model
     timeout_seconds = settings.rag_rerank_timeout_seconds if timeout_seconds is None else timeout_seconds
+    if max_retries is None:
+        max_retries = settings.rag_rerank_max_retries
+    if backoff_seconds is None:
+        backoff_seconds = settings.rag_rerank_backoff_seconds
     if top_n is None:
         top_n = len(documents)
+    sleeper = sleep_fn or time.sleep
 
     body = {
         "model": model,
@@ -104,16 +188,48 @@ def call_dashscope_rerank(
             return response.json()
 
     poster = http_post or _default_post
-    try:
-        payload = poster(url, json=body, headers=headers, timeout=timeout_seconds)
-    except RerankError:
-        raise
-    except httpx.HTTPStatusError as exc:
-        status = exc.response.status_code if exc.response is not None else "?"
-        raise RerankError(f"Rerank HTTP {status}") from exc
-    except Exception as exc:  # noqa: BLE001 - 统一包装为可降级错误
-        raise RerankError(f"{type(exc).__name__}: {exc}") from exc
-    return parse_rerank_response(payload)
+    last_exc: BaseException | None = None
+    attempts = 0
+    max_attempts = max_retries + 1
+    while attempts < max_attempts:
+        attempts += 1
+        _record_rerank_call_stats(attempts=attempts, retries=attempts - 1, retry_exhausted=False)
+        try:
+            payload = poster(url, json=body, headers=headers, timeout=timeout_seconds)
+            return parse_rerank_response(payload)
+        except RerankError as exc:
+            # 解析错误默认不重试；若是外层包装了瞬态网络错误则可以重试。
+            last_exc = exc
+            if is_transient_rerank_error(exc) and attempts < max_attempts:
+                delay = backoff_seconds * (2 ** (attempts - 1))
+                logger.warning("Rerank transient error on attempt %s/%s, retrying in %.2fs: %s",
+                               attempts, max_attempts, delay, exc)
+                sleeper(delay)
+                continue
+            _record_rerank_call_stats(
+                attempts=attempts, retries=attempts - 1,
+                retry_exhausted=is_transient_rerank_error(exc),
+            )
+            raise
+        except Exception as exc:  # noqa: BLE001 - 统一包装为可降级错误
+            last_exc = exc
+            if is_transient_rerank_error(exc) and attempts < max_attempts:
+                delay = backoff_seconds * (2 ** (attempts - 1))
+                logger.warning("Rerank transient error on attempt %s/%s, retrying in %.2fs: %s",
+                               attempts, max_attempts, delay, exc)
+                sleeper(delay)
+                continue
+            _record_rerank_call_stats(
+                attempts=attempts, retries=attempts - 1,
+                retry_exhausted=is_transient_rerank_error(exc),
+            )
+            if isinstance(exc, httpx.HTTPStatusError):
+                status = exc.response.status_code if exc.response is not None else "?"
+                raise RerankError(f"Rerank HTTP {status}") from exc
+            raise RerankError(f"{type(exc).__name__}: {exc}") from exc
+
+    _record_rerank_call_stats(attempts=attempts, retries=max(attempts - 1, 0), retry_exhausted=True)
+    raise RerankError(f"{type(last_exc).__name__}: {last_exc}") from last_exc
 
 
 def apply_rerank(
@@ -129,6 +245,7 @@ def apply_rerank(
     - (ranked_pairs, usage_tokens)
     - ranked_pairs，其中每项为 (index, score) 或 {index, relevance_score}
     """
+    reset_rerank_call_stats()
     if not candidates:
         return [], None
     documents = [item[0] for item in candidates]
@@ -178,4 +295,7 @@ def empty_search_metadata(*, method: str, rerank_enabled: bool, model: str | Non
         "usage_tokens": None,
         "cost": "unknown",
         "fallback_reason": None,
+        "fallback_to": None,
+        "rerank_retries": 0,
+        "rerank_attempts": 0,
     }

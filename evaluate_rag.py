@@ -14,7 +14,8 @@
 某个检索结果块包含任意一条证据片段，就认为它是相关块。
 
 split=existing：2026-11-10 / 2026-11-21 已经用过的 12 题，只补充分组标签，不改题目和证据。
-split=holdout：本阶段新增的独立留出题，不来自 Agent 旧 20 题或 live 12 题，也不根据其结果改参。
+split=dev：在开发集新增的更难题，不是 holdout；不得根据 holdout 结果改这些题或改参。
+split=holdout：独立留出题，题目和金标冻结，不得改动。
 
 ========================== 指标定义 ==========================
 对第 q 题，G_q 为证据片段集合，R_q 为 Top-K 检索结果（按名次排列）。
@@ -40,7 +41,7 @@ DEFAULT_EMBED_CACHE = DATA_DIR / "rag_query_embeddings.json"
 DEFAULT_REPORT_DIR = Path(__file__).with_name("reports")
 METHODS = ("dense", "bm25", "hybrid")
 COMPARE_METHODS = ("dense", "bm25", "hybrid", "hybrid_rerank")
-RAG_SPLITS = ("existing", "holdout")
+RAG_SPLITS = ("existing", "dev", "holdout")
 
 
 def load_rag_cases(path=DEFAULT_CASES_PATH) -> list[dict]:
@@ -49,9 +50,12 @@ def load_rag_cases(path=DEFAULT_CASES_PATH) -> list[dict]:
 
 
 def resolve_rag_split(case: dict) -> str:
-    """历史 12 题即使漏标也记为 existing；只有显式 split=holdout 才进入留出集。"""
-    if case.get("split") == "holdout":
+    """历史 12 题即使漏标也记为 existing；显式 split=dev 进入开发集；只有显式 split=holdout 才进入留出集。"""
+    split = case.get("split")
+    if split == "holdout":
         return "holdout"
+    if split == "dev":
+        return "dev"
     return "existing"
 
 
@@ -171,6 +175,9 @@ def evaluate_methods(cases, chunk_index, ks=(1, 3, 5), methods=METHODS, query_ve
                 "rerank_ms": (meta or {}).get("rerank_ms"),
                 "usage_tokens": (meta or {}).get("usage_tokens"),
                 "cost": (meta or {}).get("cost"),
+                "fallback_to": (meta or {}).get("fallback_to"),
+                "rerank_retries": int((meta or {}).get("rerank_retries") or 0),
+                "rerank_attempts": int((meta or {}).get("rerank_attempts") or 0),
                 **{f"@{k}": score_ranking(chunks, case["gold_evidence"], k) for k in ks},
             }
             details.append(row)
@@ -183,7 +190,7 @@ def evaluate_methods(cases, chunk_index, ks=(1, 3, 5), methods=METHODS, query_ve
 
 
 def summarize_by_split(details, cases, ks=(1, 3, 5), methods=COMPARE_METHODS) -> dict:
-    """按 existing / holdout 单独汇总；没有该分组或该方法未跑时为 None。"""
+    """按 existing / dev / holdout 单独汇总；没有该分组或该方法未跑时为 None。"""
     cases_by_split = {split: [c for c in cases if resolve_rag_split(c) == split] for split in RAG_SPLITS}
     counts = {split: len(items) for split, items in cases_by_split.items()}
     out = {"n_by_split": counts, "results_by_split": {}}
@@ -205,6 +212,63 @@ def summarize_by_split(details, cases, ks=(1, 3, 5), methods=COMPARE_METHODS) ->
                         sums[k][name] += value
             split_block[split] = _avg_sums(sums, len(rows), ks)
         out["results_by_split"][method] = split_block
+    return out
+
+
+FALLBACK_QUALITY_WARNING_RATE = 0.3
+
+
+def summarize_reliability(details, methods=COMPARE_METHODS) -> dict:
+    """按方法汇总成功次数、降级次数、降级落到何处、重试次数。不编造费用。"""
+    out = {"by_method": {}, "quality_warning": None}
+    any_mass_fallback = False
+    for method in methods:
+        rows = [d for d in details if d.get("method") == method]
+        if not rows:
+            out["by_method"][method] = None
+            continue
+        n = len(rows)
+        fallback_rows = [d for d in rows if d.get("fallback_reason")]
+        applied_rows = [d for d in rows if d.get("rerank_applied")]
+        retry_then_ok = [
+            d for d in rows
+            if int(d.get("rerank_retries") or 0) > 0 and d.get("rerank_applied")
+        ]
+        tokens = [d.get("usage_tokens") for d in rows if d.get("usage_tokens") is not None]
+        fallback_to = sorted({d.get("fallback_to") for d in fallback_rows if d.get("fallback_to")})
+        reasons = [
+            {
+                "id": d.get("id"),
+                "reason": d.get("fallback_reason"),
+                "fallback_to": d.get("fallback_to"),
+                "rerank_retries": int(d.get("rerank_retries") or 0),
+                "rerank_attempts": int(d.get("rerank_attempts") or 0),
+            }
+            for d in fallback_rows
+        ]
+        fallback_count = len(fallback_rows)
+        mass_fallback = bool(fallback_count and fallback_count / n >= FALLBACK_QUALITY_WARNING_RATE)
+        if mass_fallback:
+            any_mass_fallback = True
+        out["by_method"][method] = {
+            "n": n,
+            "success_without_fallback": n - fallback_count,
+            "fallback_count": fallback_count,
+            "rerank_applied_count": len(applied_rows),
+            "retry_count_total": sum(int(d.get("rerank_retries") or 0) for d in rows),
+            "attempt_count_total": sum(int(d.get("rerank_attempts") or 0) for d in rows),
+            "retry_then_success_count": len(retry_then_ok),
+            "fallback_to": fallback_to,
+            "fallback_reasons": reasons,
+            "usage_tokens_sum": sum(tokens) if tokens else None,
+            "cost": "unknown",
+            "mass_fallback": mass_fallback,
+        }
+    if any_mass_fallback:
+        out["quality_warning"] = (
+            "本次 hybrid_rerank（或其他带 rerank 的方法）出现大面积降级，"
+            "不得把这次跑当成已验证的检索质量或准确率提升；这是降级跑次。"
+        )
     return out
 
 
@@ -262,7 +326,8 @@ def _fmt_metric_row(method, k_label, metrics):
 
 
 def write_report(results, details, report_dir=DEFAULT_REPORT_DIR, *,
-                 skipped=None, split_summary=None, run_info=None) -> tuple[Path, Path]:
+                 skipped=None, split_summary=None, run_info=None,
+                 reliability=None) -> tuple[Path, Path]:
     report_dir = Path(report_dir)
     report_dir.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -274,6 +339,9 @@ def write_report(results, details, report_dir=DEFAULT_REPORT_DIR, *,
         payload["split_summary"] = split_summary
     if run_info:
         payload["run_info"] = run_info
+    if reliability is None:
+        reliability = summarize_reliability(details)
+    payload["reliability"] = reliability
     with json_path.open("w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, indent=2, default=str)
 
@@ -281,11 +349,14 @@ def write_report(results, details, report_dir=DEFAULT_REPORT_DIR, *,
     if run_info:
         lines += [
             f"- 样本：全部 n={run_info.get('n_total')}，"
-            f"existing n={run_info.get('n_existing')}，holdout n={run_info.get('n_holdout')}",
+            f"existing n={run_info.get('n_existing')}，"
+            f"dev n={run_info.get('n_dev')}，holdout n={run_info.get('n_holdout')}",
             f"- 是否使用真实 Embedding API：{run_info.get('used_real_embedding')}",
             f"- 是否使用真实 Rerank API：{run_info.get('used_real_rerank')}",
             f"- RAG_RERANK_ENABLED 默认值未被本次跑法修改；Hybrid+Reranker 仅按命令行参数临时开启。",
-            f"- 这些是检索指标，不是 Agent 端到端任务成功率。",
+            f"- 这些是检索指标（Hit / Recall / FullCoverage / MRR），不是 Agent 端到端任务成功率。本套件不计算 nDCG。",
+            f"- 对照 2026-11-27 旧报告时：existing（12 题）和 holdout（8 题）金标未改，可按分组比；"
+            f"全部样本因新增 dev 题而变大，不能把 overall 直接写成方法提升。",
             "",
         ]
     lines += ["| 方法 | K | Hit | Recall | FullCoverage | MRR |",
@@ -300,10 +371,13 @@ def write_report(results, details, report_dir=DEFAULT_REPORT_DIR, *,
 
     if split_summary:
         lines += ["", "## 按分组", "",
-                  "existing 是 2026-11 已用过的 12 题；holdout 是本阶段新增的独立留出题。"
-                  "不要把 holdout 小样本上的高低差夸大成确定的方法优势。", ""]
+                  "existing 是 2026-11 已用过的 12 题，与旧报告对照请看这一组；"
+                  "dev 是本阶段在开发集新增的更难题，不是 holdout；"
+                  "holdout 题目与金标未改。不要把 holdout 或 dev 小样本上的高低差夸大成确定的方法优势。", ""]
         for split in RAG_SPLITS:
             n = (split_summary.get("n_by_split") or {}).get(split, 0)
+            if not n:
+                continue
             lines += [f"### {split}（n={n}）", "",
                       "| 方法 | K | Hit | Recall | FullCoverage | MRR |",
                       "| --- | ---: | ---: | ---: | ---: | ---: |"]
@@ -316,11 +390,40 @@ def write_report(results, details, report_dir=DEFAULT_REPORT_DIR, *,
                     lines.append(_fmt_metric_row(method, k[1:], m))
             lines.append("")
 
+    lines += ["", "## 降级与重试", ""]
+    lines += [
+        "| 方法 | 题数 | 成功（无降级） | 降级次数 | 降级落到 | 重试次数合计 | 尝试次数合计 | 重试后成功 | usage_tokens合计 | cost |",
+        "| --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | --- |",
+    ]
+    rel_methods = (reliability or {}).get("by_method") or {}
+    for method, block in rel_methods.items():
+        if not block:
+            lines.append(f"| {method} | - | 未运行 | | | | | | | |")
+            continue
+        fallback_to = ", ".join(str(x) for x in (block.get("fallback_to") or [])) or "-"
+        tokens = block.get("usage_tokens_sum")
+        tokens_s = "-" if tokens is None else str(tokens)
+        lines.append(
+            f"| {method} | {block['n']} | {block['success_without_fallback']} | "
+            f"{block['fallback_count']} | {fallback_to} | {block['retry_count_total']} | "
+            f"{block['attempt_count_total']} | {block['retry_then_success_count']} | "
+            f"{tokens_s} | {block.get('cost', 'unknown')} |"
+        )
+    lines.append("")
+    warning = (reliability or {}).get("quality_warning")
+    if warning:
+        lines += [f"**注意：{warning}**", ""]
+
     fallbacks = [d for d in details if d.get("fallback_reason")]
     if fallbacks:
-        lines += ["## Rerank 降级", ""]
+        lines += ["### 降级明细", ""]
         for row in fallbacks:
-            lines.append(f"- {row.get('id')} ({row.get('method')}): {row.get('fallback_reason')}")
+            retries = row.get("rerank_retries") or 0
+            fell = row.get("fallback_to") or "-"
+            lines.append(
+                f"- {row.get('id')} ({row.get('method')}): 降级到 {fell}，"
+                f"重试 {retries} 次后仍失败：{row.get('fallback_reason')}"
+            )
         lines.append("")
     md_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return json_path, md_path
@@ -384,6 +487,9 @@ def run_rerank_demo(question: str, chunk_index, *, query_vector=None, top_k=5,
         f"- total_ms：{(rerank_meta or {}).get('total_ms')}",
         f"- rerank_applied：{(rerank_meta or {}).get('rerank_applied')}",
         f"- fallback_reason：{demo['fallback_reason']}",
+        f"- fallback_to：{(rerank_meta or {}).get('fallback_to')}",
+        f"- rerank_retries：{(rerank_meta or {}).get('rerank_retries')}",
+        f"- rerank_attempts：{(rerank_meta or {}).get('rerank_attempts')}",
         f"- usage_tokens：{(rerank_meta or {}).get('usage_tokens')}",
         f"- cost：{demo['cost']}",
         "",
@@ -448,11 +554,13 @@ def main(argv=None):
     run_info = {
         "n_total": len(cases),
         "n_existing": sum(1 for c in cases if resolve_rag_split(c) == "existing"),
+        "n_dev": sum(1 for c in cases if resolve_rag_split(c) == "dev"),
         "n_holdout": sum(1 for c in cases if resolve_rag_split(c) == "holdout"),
         "used_real_embedding": used_real_embedding,
         "used_real_rerank": used_real_rerank,
         "methods": list(COMPARE_METHODS),
     }
+    reliability = summarize_reliability(details)
     for method, by_k in results.items():
         if by_k is None:
             print(f"{method}: 跳过（{skipped.get(method)}）")
@@ -460,9 +568,21 @@ def main(argv=None):
         for k, m in by_k.items():
             print(f"{method:>14} {k}: Hit={m['hit']:.3f} Recall={m['recall']:.3f} "
                   f"FullCov={m['full_coverage']:.3f} MRR={m['mrr']:.3f}")
+    for method, block in (reliability.get("by_method") or {}).items():
+        if not block:
+            continue
+        print(
+            f"{method:>14} 可靠性: 成功(无降级)={block['success_without_fallback']}/{block['n']} "
+            f"降级={block['fallback_count']} 落到={block['fallback_to'] or '-'} "
+            f"重试次数合计={block['retry_count_total']} 重试后成功={block['retry_then_success_count']} "
+            f"tokens={block['usage_tokens_sum']} cost={block['cost']}"
+        )
+    if reliability.get("quality_warning"):
+        print(reliability["quality_warning"])
     json_path, md_path = write_report(
         results, details, args.report_dir,
         skipped=skipped, split_summary=split_summary, run_info=run_info,
+        reliability=reliability,
     )
     print("报告已保存：", json_path, md_path)
     return results

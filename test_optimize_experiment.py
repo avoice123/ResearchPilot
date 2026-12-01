@@ -90,20 +90,14 @@ def test_default_compare_mode_is_mock():
     assert opt.ensure_mock_mode("MOCK") == "mock"
 
 
-def test_live_mode_rejected_without_calling_real_model(monkeypatch, tmp_path):
+def test_non_live_modes_do_not_call_real_model(monkeypatch, tmp_path):
     called = {"live": 0, "client": 0}
 
     def boom_live(*args, **kwargs):
         called["live"] += 1
-        raise AssertionError("不应构建 live runner")
-
-    def boom_client(*args, **kwargs):
-        called["client"] += 1
-        raise AssertionError("不应创建真实模型客户端")
+        raise AssertionError("未显式 live 不应构建 live runner")
 
     monkeypatch.setattr("evaluate_agent.make_live_runner", boom_live)
-    # 不替换 llm_service.get_client 本体：conftest 在 teardown 会调用 cache_clear。
-    # 若优化实验漏过拦截去建客户端，make_live_runner 或已删除的 API Key 会让调用失败。
     import llm_service
     real_client = llm_service.get_client
 
@@ -114,22 +108,26 @@ def test_live_mode_rejected_without_calling_real_model(monkeypatch, tmp_path):
     guarded_client.cache_clear = real_client.cache_clear
     monkeypatch.setattr(llm_service, "get_client", guarded_client)
 
-    with pytest.raises(opt.LiveModeNotAuthorizedError, match="只支持 --mode mock"):
-        opt.ensure_mock_mode("live")
+    assert opt.resolve_experiment_mode(None) == "mock"
+    assert opt.resolve_experiment_mode("mock") == "mock"
     with pytest.raises(opt.LiveModeNotAuthorizedError):
-        opt.build_experiment_runner("live")
+        opt.resolve_experiment_mode("prod")
     with pytest.raises(opt.LiveModeNotAuthorizedError):
-        opt.compare_experiments(
-            tmp_path / "b.json",
-            tmp_path / "c.json",
-            mode="live",
-            cases_path=tmp_path / "cases.json",
-            report_dir=tmp_path / "reports",
-            versions_dir=tmp_path / "versions",
-            registry_path=tmp_path / "registry.json",
-        )
+        opt.build_experiment_runner("yes")
+    # 不带 --mode live 的对照不会去构建 live runner
+    opt.compare_experiments(
+        _write_baseline(tmp_path),
+        _write_candidate(tmp_path),
+        mode="mock",
+        cases_path=_write_cases(tmp_path / "cases.json"),
+        report_dir=tmp_path / "reports",
+        versions_dir=tmp_path / "versions",
+        registry_path=tmp_path / "registry.json",
+        trace_path=str(tmp_path / "trace.jsonl"),
+    )
     assert called["live"] == 0
     assert called["client"] == 0
+    assert opt.resolve_experiment_mode("live") == "live"
 
 
 def test_compare_reports_tune_and_holdout_separately_and_stores_versions(tmp_path):
@@ -292,7 +290,7 @@ def test_candidate_cannot_declare_holdout_as_target(tmp_path):
         )
 
 
-def test_cli_compare_defaults_to_mock_and_rejects_live(tmp_path, capsys):
+def test_cli_compare_defaults_to_mock(tmp_path):
     cases_path = _write_cases(tmp_path / "cases.json")
     baseline = _write_baseline(tmp_path)
     candidate = _write_candidate(tmp_path)
@@ -307,12 +305,53 @@ def test_cli_compare_defaults_to_mock_and_rejects_live(tmp_path, capsys):
         "--trace-path", str(tmp_path / "trace.jsonl"),
     ])
     assert result["mode"] == "mock"
-    with pytest.raises(opt.LiveModeNotAuthorizedError):
-        opt.main([
-            "compare",
-            "--mode", "live",
-            "--baseline", str(baseline),
-            "--candidate", str(candidate),
-            "--cases", str(cases_path),
-            "--report-dir", str(tmp_path / "reports"),
-        ])
+
+
+def test_explicit_live_compare_excludes_unspecified_with_patched_runner(monkeypatch, tmp_path):
+    seen = {"ids": []}
+    called = {"live": 0, "client": 0}
+
+    def fake_live(system_prompt=None, tool_schemas=None):
+        called["live"] += 1
+
+        def runner(case):
+            seen["ids"].append(case["id"])
+            return {"answer": "ok", "trace": [], "status": "completed", "task_id": "t", "rounds": 1}
+        runner.last_tracer = None
+        return runner
+
+    monkeypatch.setattr(opt, "make_live_runner", fake_live)
+    monkeypatch.setattr("evaluate_agent.make_live_runner", fake_live)
+    import llm_service
+    real_client = llm_service.get_client
+
+    def guarded_client(*args, **kwargs):
+        called["client"] += 1
+        raise AssertionError("测试里不应创建真实模型客户端")
+
+    guarded_client.cache_clear = real_client.cache_clear
+    monkeypatch.setattr(llm_service, "get_client", guarded_client)
+
+    # 用仓库真实题集，确认 live 默认排除 3 道 unspecified
+    result = opt.main([
+        "compare",
+        "--mode", "live",
+        "--baseline", str(_write_baseline(tmp_path)),
+        "--candidate", str(_write_candidate(tmp_path)),
+        "--report-dir", str(tmp_path / "reports"),
+        "--versions-dir", str(tmp_path / "versions"),
+        "--registry", str(tmp_path / "registry.json"),
+    ])
+    assert result["mode"] == "live"
+    assert called["live"] >= 1
+    assert called["client"] == 0
+    # baseline + candidate 各跑一遍 15 题
+    assert len(seen["ids"]) == 30
+    assert seen["ids"].count("no_tool_greeting") == 0
+    assert seen["ids"].count("unanswerable") == 0
+    assert seen["ids"].count("multi_turn_followup") == 0
+    assert result["baseline"]["metrics"]["total"] == 15
+    assert result["candidate"]["metrics"]["total"] == 15
+    assert result["baseline"]["metrics"]["metrics_by_split"]["tune"]["total"] == 5
+    assert result["baseline"]["metrics"]["metrics_by_split"]["holdout"]["total"] == 10
+    assert result["baseline"]["metrics"]["metrics_by_split"]["unspecified"] is None

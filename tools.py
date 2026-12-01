@@ -16,7 +16,7 @@ from db import find_experiment_by_id, find_experiment_by_params
 from llm_service import get_client
 from citations import extract_retrieved_hits
 from rag import format_knowledge_hits, load_chunk_index, search_by_method
-from rerank import apply_rerank, empty_search_metadata
+from rerank import apply_rerank, empty_search_metadata, get_last_rerank_call_stats
 from results import available_values, best_results, compare_iq, query_results, resolve_results_db_path
 
 logger = logging.getLogger(__name__)
@@ -106,11 +106,19 @@ def search_research_knowledge(question: str, chunk_index=None, top_k=None, *,
             hits, usage_tokens = apply_rerank(
                 question, hits, top_k, rerank_fn=rerank_fn,
             )
+            stats = get_last_rerank_call_stats()
             meta["rerank_applied"] = True
             meta["usage_tokens"] = usage_tokens
+            meta["rerank_retries"] = int(stats.get("retries") or 0)
+            meta["rerank_attempts"] = int(stats.get("attempts") or 0)
+            meta["fallback_to"] = None
         except Exception as exc:  # noqa: BLE001 - 可配置降级，避免 Agent 因重排失败而中断
+            stats = get_last_rerank_call_stats()
             reason = f"{type(exc).__name__}: {exc}"
             meta["fallback_reason"] = reason
+            meta["fallback_to"] = method
+            meta["rerank_retries"] = int(stats.get("retries") or 0)
+            meta["rerank_attempts"] = int(stats.get("attempts") or 0)
             meta["rerank_ms"] = (time.perf_counter() - rerank_started) * 1000
             meta["total_ms"] = (time.perf_counter() - started) * 1000
             if on_error == "raise":

@@ -800,6 +800,55 @@ def write_comparison_report(baseline: dict, variant: dict, report_dir, mode: str
     return json_path, md_path
 
 
+
+VALID_SPLITS = ("tune", "holdout", "unspecified")
+LIVE_DEFAULT_SPLITS = ("tune", "holdout")
+UNSPECIFIED_LIVE_EXCLUDED_BY_DEFAULT = (
+    "no_tool_greeting",
+    "unanswerable",
+    "multi_turn_followup",
+)
+
+
+def parse_splits(value) -> list[str] | None:
+    """解析 --splits。None/'all'/空表示不按分组过滤；否则返回去重后的分组列表。"""
+    if value is None:
+        return None
+    text = str(value).strip()
+    if not text or text.lower() == "all":
+        return None
+    parts = [p.strip().lower() for p in text.split(",") if p.strip()]
+    bad = [p for p in parts if p not in VALID_SPLITS]
+    if bad:
+        raise ValueError(f"未知 split：{bad}。可选：{', '.join(VALID_SPLITS)} 或 all")
+    return list(dict.fromkeys(parts))
+
+
+def resolve_requested_splits(mode: str, splits_arg=None) -> list[str] | None:
+    """mock 默认不过滤分组；live 默认只跑 tune+holdout。
+
+    未传入 splits_arg（None）时：mock 不过滤，live 用 tune+holdout。
+    显式传入 all 或空字符串时：不按 split 过滤（live 仍只保留 live=true 的题）。
+    """
+    if splits_arg is None:
+        if mode == "live":
+            return list(LIVE_DEFAULT_SPLITS)
+        return None
+    return parse_splits(splits_arg)
+
+
+def select_cases(cases: list[dict], *, mode: str, splits: list[str] | None = None) -> list[dict]:
+    """按运行模式和 split 选择用例。live 只保留 live=true 的题，再按 splits 过滤。"""
+    selected = list(cases)
+    if mode == "live":
+        selected = [c for c in selected if c.get("live", False)]
+    if splits is not None:
+        selected = [c for c in selected if resolve_split(c) in set(splits)]
+    if not selected:
+        raise ValueError("按 mode/split 过滤后没有评测用例")
+    return selected
+
+
 def _build_runner(mode: str, trace_path, system_prompt, tool_schemas):
     if mode == "mock":
         logging.getLogger("tools").setLevel(logging.CRITICAL)
@@ -809,7 +858,8 @@ def _build_runner(mode: str, trace_path, system_prompt, tool_schemas):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="ResearchPilot Agent 评测")
-    parser.add_argument("--mode", choices=["mock", "live"], default="mock")
+    parser.add_argument("--mode", choices=["mock", "live"], default="mock",
+                        help="默认 mock。只有显式传入 --mode live 才会调用真实模型")
     parser.add_argument("--cases", default=str(DEFAULT_CASES_PATH))
     parser.add_argument("--report-dir", default=str(DEFAULT_REPORT_DIR))
     parser.add_argument("--trace-path", default=None, help="mock 模式下 trace 写入的文件（默认 TRACE_LOG_PATH）")
@@ -817,14 +867,23 @@ def main(argv=None):
     parser.add_argument("--tools-schema-file", default=None, help="覆盖默认工具定义 JSON，内容会真实传入 run_agent")
     parser.add_argument("--variant-prompt-file", default=None, help="与 --system-prompt-file/默认提示词做对比的候选 Prompt")
     parser.add_argument("--variant-tools-file", default=None, help="与默认或 --tools-schema-file 对比的候选工具描述")
+    parser.add_argument(
+        "--splits", default=None,
+        help="逗号分隔的分组：tune,holdout,unspecified。mock 默认全部；"
+             "live 默认 tune,holdout（排除 unspecified）。传入 all 表示不按 split 过滤",
+    )
+    parser.add_argument("--label", default=None, help="写入报告文件名的可选标签，例如 baseline_r1")
     args = parser.parse_args(argv)
 
     if args.mode != "live" and (args.mode != "mock"):
         raise SystemExit("未知模式")
     cases = load_cases(args.cases)
     logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(name)s: %(message)s")
-    if args.mode == "live":
-        cases = [c for c in cases if c.get("live", False)]
+    try:
+        splits = resolve_requested_splits(args.mode, args.splits)
+    except ValueError as exc:
+        raise SystemExit(str(exc)) from exc
+    cases = select_cases(cases, mode=args.mode, splits=splits)
     system_prompt = load_prompt_file(args.system_prompt_file) if args.system_prompt_file else None
     tool_schemas = load_tools_file(args.tools_schema_file) if args.tools_schema_file else None
     from config import get_settings
@@ -838,7 +897,8 @@ def main(argv=None):
             system_prompt=prompt, tool_schemas=schemas,
             model=settings.llm_model, max_rounds=settings.agent_max_rounds,
         )
-        run_config["variant_label"] = label
+        run_config["variant_label"] = args.label or label
+        run_config["requested_splits"] = splits
         json_path, md_path = write_report(metrics, records, args.mode, args.report_dir, run_config=run_config)
         return {"metrics": metrics, "records": records, "run_config": run_config,
                 "json_path": str(json_path), "md_path": str(md_path)}
